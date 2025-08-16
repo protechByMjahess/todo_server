@@ -94,10 +94,12 @@ export class UserService {
     }
 
     // Check if verification code is expired
-    if (this.codeGeneratorService.isCodeExpired(user.verificationCodeExpiry!)) {
-      throw new BadRequestException(
-        'Verification code has expired. Please request a new one.',
-      );
+    if (user.verificationCodeExpiry) {
+      if (this.codeGeneratorService.isCodeExpired(user.verificationCodeExpiry)) {
+        throw new BadRequestException(
+          'Verification code has expired. Please request a new one.',
+        );
+      }
     }
 
     // Mark email as verified and clear verification code
