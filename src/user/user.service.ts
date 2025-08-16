@@ -302,6 +302,11 @@ export class UserService {
       throw new UnauthorizedException('Invalid refresh token');
     }
 
+    // Validate that the email matches the user associated with the refresh token
+    if (user.email !== refreshTokenDto.email) {
+      throw new UnauthorizedException('Email does not match refresh token');
+    }
+
     // Generate new tokens
     const accessToken = this.customJwtService.generateAccessToken(
       user.id,
