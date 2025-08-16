@@ -3,6 +3,7 @@ import { UserService } from './user.service';
 import { PrismaService } from '../prisma.service';
 import { EmailService } from '../services/email';
 import { CustomJwtService } from '../services/jwt';
+import { CodeGeneratorService } from '../services/code-generator';
 
 describe('UserService', () => {
   let service: UserService;
@@ -27,15 +28,26 @@ describe('UserService', () => {
           useValue: {
             sendWelcomeEmail: jest.fn(),
             sendPasswordResetEmail: jest.fn(),
+            sendVerificationEmail: jest.fn(),
+            sendVerificationSuccessEmail: jest.fn(),
           },
         },
         {
           provide: CustomJwtService,
           useValue: {
             generateAccessToken: jest.fn(),
+            verifyAccessToken: jest.fn(),
+          },
+        },
+        {
+          provide: CodeGeneratorService,
+          useValue: {
+            generateVerificationCode: jest.fn(),
             generateRefreshToken: jest.fn(),
             generateResetToken: jest.fn(),
+            getVerificationCodeExpiry: jest.fn(),
             getResetTokenExpiry: jest.fn(),
+            isCodeExpired: jest.fn(),
           },
         },
       ],

@@ -6,6 +6,7 @@ import { UserController } from './user.controller';
 import { PrismaService } from '../prisma.service';
 import { EmailService } from '../services/email';
 import { CustomJwtService, JwtStrategy } from '../services/jwt';
+import { CodeGeneratorService } from '../services/code-generator';
 import { PassportModule } from '@nestjs/passport';
 
 @Module({
@@ -21,7 +22,7 @@ import { PassportModule } from '@nestjs/passport';
     }),
   ],
   controllers: [UserController],
-  providers: [UserService, PrismaService, EmailService, CustomJwtService, JwtStrategy],
+  providers: [UserService, PrismaService, EmailService, CustomJwtService, JwtStrategy, CodeGeneratorService],
   exports: [UserService, CustomJwtService, JwtStrategy],
 })
 export class UserModule {}

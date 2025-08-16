@@ -8,16 +8,19 @@ datasource db {
 }
 
 model User {
-  id           String   @id @default(cuid())
-  name         String
-  email        String   @unique
-  password     String
-  refreshToken String?
-  resetToken   String?
-  resetTokenExpiry DateTime?
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
-  todos        Todo[]
+  id                    String   @id @default(cuid())
+  name                  String
+  email                 String   @unique
+  password              String
+  isEmailVerified       Boolean  @default(false)
+  verificationCode      String?
+  verificationCodeExpiry DateTime?
+  refreshToken          String?
+  resetToken            String?
+  resetTokenExpiry      DateTime?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+  todos                 Todo[]
 
   @@map("users")
 }
