@@ -6,8 +6,8 @@ import { ForgotPasswordDto } from './dto/forgot-password.dto';
 import { ResetPasswordDto } from './dto/reset-password.dto';
 import { RefreshTokenDto } from './dto/refresh-token.dto';
 import { AuthResponseDto } from './dto/auth-response.dto';
-import { EmailService } from './email.service';
-import { CustomJwtService } from './jwt.service';
+import { EmailService } from '../services/email';
+import { CustomJwtService } from '../services/jwt';
 import * as bcrypt from 'bcryptjs';
 
 @Injectable()

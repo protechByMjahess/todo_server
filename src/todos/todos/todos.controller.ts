@@ -3,7 +3,7 @@ import { TodosService } from './todos.service';
 import { CreateTodoDto } from './dto/create-todo.dto';
 import { UpdateTodoDto } from './dto/update-todo.dto';
 import { ApiBearerAuth, ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
-import { JwtAuthGuard } from '../../user/jwt-auth.guard';
+import { JwtAuthGuard } from '../../services/jwt';
 import { FilterTodoDto } from './dto/filter-todo.dto';
 import { Todo } from './entities/todo.entity';
 

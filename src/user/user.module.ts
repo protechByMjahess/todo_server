@@ -4,9 +4,8 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { UserService } from './user.service';
 import { UserController } from './user.controller';
 import { PrismaService } from '../prisma.service';
-import { EmailService } from './email.service';
-import { CustomJwtService } from './jwt.service';
-import { JwtStrategy } from './jwt.strategy';
+import { EmailService } from '../services/email';
+import { CustomJwtService, JwtStrategy } from '../services/jwt';
 import { PassportModule } from '@nestjs/passport';
 
 @Module({
