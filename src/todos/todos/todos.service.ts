@@ -38,7 +38,11 @@ export class TodosService {
         userId,
         ...(completed !== undefined && { completed }),
       },
-      orderBy: [{ [sortBy]: 'asc' }, { priority: 'desc' }],
+      orderBy: [
+        { priority: 'desc' },      // Primary: Order by priority (highest first)
+        { date: 'asc' },           // Secondary: Order by date (earliest first)
+        { createdAt: 'asc' }       // Tertiary: Order by creation time for consistency
+      ],
     });
   }
 
