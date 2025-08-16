@@ -1,4 +1,12 @@
-import { IsBoolean, IsDateString, IsInt, IsNotEmpty, IsOptional, Max, Min } from 'class-validator';
+import {
+  IsBoolean,
+  IsDateString,
+  IsInt,
+  IsNotEmpty,
+  IsOptional,
+  Max,
+  Min,
+} from 'class-validator';
 import { ApiProperty } from '@nestjs/swagger';
 
 export class CreateTodoDto {
@@ -10,7 +18,8 @@ export class CreateTodoDto {
   description: string;
 
   @ApiProperty({
-    description: 'The priority level of the todo item (1: Low, 2: Medium, 3: High)',
+    description:
+      'The priority level of the todo item (1: Low, 2: Medium, 3: High)',
     example: 2,
     minimum: 1,
     maximum: 3,

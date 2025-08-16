@@ -16,10 +16,7 @@ export class CustomJwtService {
    * @returns JWT access token string
    */
   generateAccessToken(userId: string, email: string): string {
-    return this.jwtService.sign(
-      { sub: userId, email },
-      { expiresIn: '15m' }
-    );
+    return this.jwtService.sign({ sub: userId, email }, { expiresIn: '15m' });
   }
 
   /**

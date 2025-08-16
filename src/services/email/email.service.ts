@@ -23,7 +23,11 @@ export class EmailService {
    * @param verificationCode 6-digit verification code
    * @returns Promise<void>
    */
-  async sendVerificationEmail(email: string, name: string, verificationCode: string): Promise<void> {
+  async sendVerificationEmail(
+    email: string,
+    name: string,
+    verificationCode: string,
+  ): Promise<void> {
     try {
       const mailOptions = {
         from: 'dollarrami75@gmail.com',
@@ -35,7 +39,10 @@ export class EmailService {
       await this.transporter.sendMail(mailOptions);
       this.logger.log(`Verification email sent to ${email}`);
     } catch (error) {
-      this.logger.error(`Failed to send verification email to ${email}:`, error.message);
+      this.logger.error(
+        `Failed to send verification email to ${email}:`,
+        error.message,
+      );
       throw new Error('Failed to send verification email');
     }
   }
@@ -46,10 +53,13 @@ export class EmailService {
    * @param resetToken Reset token for password reset
    * @returns Promise<void>
    */
-  async sendPasswordResetEmail(email: string, resetToken: string): Promise<void> {
+  async sendPasswordResetEmail(
+    email: string,
+    resetToken: string,
+  ): Promise<void> {
     try {
       const resetUrl = `http://localhost:3000/reset-password?token=${resetToken}`;
-      
+
       const mailOptions = {
         from: 'dollarrami75@gmail.com',
         to: email,
@@ -60,7 +70,10 @@ export class EmailService {
       await this.transporter.sendMail(mailOptions);
       this.logger.log(`Password reset email sent to ${email}`);
     } catch (error) {
-      this.logger.error(`Failed to send password reset email to ${email}:`, error.message);
+      this.logger.error(
+        `Failed to send password reset email to ${email}:`,
+        error.message,
+      );
       throw new Error('Failed to send password reset email');
     }
   }
@@ -83,7 +96,10 @@ export class EmailService {
       await this.transporter.sendMail(mailOptions);
       this.logger.log(`Welcome email sent to ${email}`);
     } catch (error) {
-      this.logger.error(`Failed to send welcome email to ${email}:`, error.message);
+      this.logger.error(
+        `Failed to send welcome email to ${email}:`,
+        error.message,
+      );
       // Don't throw error for welcome email as it's not critical
     }
   }
@@ -94,7 +110,10 @@ export class EmailService {
    * @param name User's name
    * @returns Promise<void>
    */
-  async sendVerificationSuccessEmail(email: string, name: string): Promise<void> {
+  async sendVerificationSuccessEmail(
+    email: string,
+    name: string,
+  ): Promise<void> {
     try {
       const mailOptions = {
         from: 'dollarrami75@gmail.com',
@@ -106,7 +125,10 @@ export class EmailService {
       await this.transporter.sendMail(mailOptions);
       this.logger.log(`Verification success email sent to ${email}`);
     } catch (error) {
-      this.logger.error(`Failed to send verification success email to ${email}:`, error.message);
+      this.logger.error(
+        `Failed to send verification success email to ${email}:`,
+        error.message,
+      );
       // Don't throw error for success email as it's not critical
     }
   }
@@ -114,7 +136,10 @@ export class EmailService {
   /**
    * Generates HTML template for verification email
    */
-  private getVerificationEmailTemplate(name: string, verificationCode: string): string {
+  private getVerificationEmailTemplate(
+    name: string,
+    verificationCode: string,
+  ): string {
     return `
       <!DOCTYPE html>
       <html lang="en">

@@ -22,7 +22,14 @@ import { PassportModule } from '@nestjs/passport';
     }),
   ],
   controllers: [UserController],
-  providers: [UserService, PrismaService, EmailService, CustomJwtService, JwtStrategy, CodeGeneratorService],
+  providers: [
+    UserService,
+    PrismaService,
+    EmailService,
+    CustomJwtService,
+    JwtStrategy,
+    CodeGeneratorService,
+  ],
   exports: [UserService, CustomJwtService, JwtStrategy],
 })
 export class UserModule {}

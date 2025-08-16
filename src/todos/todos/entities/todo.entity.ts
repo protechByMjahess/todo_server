@@ -7,10 +7,11 @@ export class Todo {
   @ApiProperty({ description: 'The description of the todo item' })
   description: string;
 
-  @ApiProperty({ 
-    description: 'The priority level of the todo item (1: Low, 2: Medium, 3: High)',
+  @ApiProperty({
+    description:
+      'The priority level of the todo item (1: Low, 2: Medium, 3: High)',
     minimum: 1,
-    maximum: 3
+    maximum: 3,
   })
   priority: number;
 

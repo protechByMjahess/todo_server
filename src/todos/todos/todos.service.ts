@@ -1,4 +1,9 @@
-import { Injectable, NotFoundException, ForbiddenException, Logger } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  ForbiddenException,
+  Logger,
+} from '@nestjs/common';
 import { CreateTodoDto } from './dto/create-todo.dto';
 import { UpdateTodoDto } from './dto/update-todo.dto';
 import { PrismaService } from '../../prisma.service';
@@ -21,22 +26,19 @@ export class TodosService {
         },
       },
     });
-    
+
     return result;
   }
 
   async findAll(filterDto: FilterTodoDto, userId: string): Promise<Todo[]> {
     const { completed, sortBy = TodoSortField.DATE } = filterDto;
-    
+
     return await (this.prisma as any).todo.findMany({
       where: {
         userId,
         ...(completed !== undefined && { completed }),
       },
-      orderBy: [
-        { [sortBy]: 'asc' },
-        { priority: 'desc' },
-      ],
+      orderBy: [{ [sortBy]: 'asc' }, { priority: 'desc' }],
     });
   }
 
@@ -50,13 +52,19 @@ export class TodosService {
     }
 
     if (todo.userId !== userId) {
-      throw new ForbiddenException('You do not have permission to access this todo');
+      throw new ForbiddenException(
+        'You do not have permission to access this todo',
+      );
     }
 
     return todo;
   }
 
-  async update(id: string, updateTodoDto: UpdateTodoDto, userId: string): Promise<Todo> {
+  async update(
+    id: string,
+    updateTodoDto: UpdateTodoDto,
+    userId: string,
+  ): Promise<Todo> {
     await this.findOne(id, userId);
 
     return await (this.prisma as any).todo.update({
@@ -68,13 +76,16 @@ export class TodosService {
     });
   }
 
-  async remove(id: string, userId: string): Promise<{ success: boolean; message: string }> {
+  async remove(
+    id: string,
+    userId: string,
+  ): Promise<{ success: boolean; message: string }> {
     await this.findOne(id, userId);
 
     await (this.prisma as any).todo.delete({
       where: { id },
     });
-    
+
     return { success: true, message: 'Todo deleted successfully' };
   }
 }
