@@ -18,15 +18,39 @@ export class GlobalExceptionFilter implements ExceptionFilter {
       const statusText = this.getStatusText(status);
       const statusColor = this.getStatusColor(status);
       const timestamp = new Date().toLocaleString();
-      
+
       console.log();
-      console.log(colors.red('╔══════════════════════════════════════════════════════════════════════════════╗'));
-      console.log(colors.red('║                            🚨 EXCEPTION OCCURRED 🚨                        ║'));
-      console.log(colors.red('╠══════════════════════════════════════════════════════════════════════════════╣'));
-      console.log(colors.red(`║  Status: ${statusColor(status.toString())} ${statusColor(statusText.padEnd(20))} ║`));
-      console.log(colors.red(`║  Message: ${colors.white(message.padEnd(50))} ║`));
-      console.log(colors.red(`║  Time: ${colors.white(timestamp.padEnd(50))} ║`));
-      console.log(colors.red('╚══════════════════════════════════════════════════════════════════════════════╝'));
+      console.log(
+        colors.red(
+          '╔══════════════════════════════════════════════════════════════════════════════╗',
+        ),
+      );
+      console.log(
+        colors.red(
+          '║                            🚨 EXCEPTION OCCURRED 🚨                        ║',
+        ),
+      );
+      console.log(
+        colors.red(
+          '╠══════════════════════════════════════════════════════════════════════════════╣',
+        ),
+      );
+      console.log(
+        colors.red(
+          `║  Status: ${statusColor(status.toString())} ${statusColor(statusText.padEnd(20))} ║`,
+        ),
+      );
+      console.log(
+        colors.red(`║  Message: ${colors.white(message.padEnd(50))} ║`),
+      );
+      console.log(
+        colors.red(`║  Time: ${colors.white(timestamp.padEnd(50))} ║`),
+      );
+      console.log(
+        colors.red(
+          '╚══════════════════════════════════════════════════════════════════════════════╝',
+        ),
+      );
       console.log();
     } catch (error) {
       console.log(`Error printing banner: ${error}`);
@@ -36,31 +60,63 @@ export class GlobalExceptionFilter implements ExceptionFilter {
   private printRequestDetails(request: Request): void {
     try {
       console.log(colors.yellow('📋 REQUEST DETAILS'));
-      console.log(colors.yellow('══════════════════════════════════════════════════════════════════════════════'));
-      console.log(colors.cyan(`📍 URL: ${colors.white(request.url || 'Unknown')}`));
-      console.log(colors.cyan(`🔧 Method: ${colors.white(request.method || 'Unknown')}`));
-      console.log(colors.cyan(`🌐 IP: ${colors.white(request.ip || request.connection?.remoteAddress || 'Unknown')}`));
-      console.log(colors.cyan(`👤 User Agent: ${colors.white(request.get('User-Agent') || 'Unknown')}`));
-      
+      console.log(
+        colors.yellow(
+          '══════════════════════════════════════════════════════════════════════════════',
+        ),
+      );
+      console.log(
+        colors.cyan(`📍 URL: ${colors.white(request.url || 'Unknown')}`),
+      );
+      console.log(
+        colors.cyan(`🔧 Method: ${colors.white(request.method || 'Unknown')}`),
+      );
+      console.log(
+        colors.cyan(
+          `🌐 IP: ${colors.white(request.ip || request.connection?.remoteAddress || 'Unknown')}`,
+        ),
+      );
+      console.log(
+        colors.cyan(
+          `👤 User Agent: ${colors.white(request.get('User-Agent') || 'Unknown')}`,
+        ),
+      );
+
       // Safely log request body
       try {
         if (request.body && Object.keys(request.body).length > 0) {
           const sanitizedBody = this.sanitizeSensitiveData(request.body);
-          console.log(colors.cyan(`📦 Body: ${colors.white(JSON.stringify(sanitizedBody, null, 2))}`));
+          console.log(
+            colors.cyan(
+              `📦 Body: ${colors.white(JSON.stringify(sanitizedBody, null, 2))}`,
+            ),
+          );
         } else {
-          console.log(colors.cyan(`📦 Body: ${colors.gray('No body or empty')}`));
+          console.log(
+            colors.cyan(`📦 Body: ${colors.gray('No body or empty')}`),
+          );
         }
       } catch (bodyError) {
-        console.log(colors.cyan(`📦 Body: ${colors.red('Error parsing body')}`));
+        console.log(
+          colors.cyan(`📦 Body: ${colors.red('Error parsing body')}`),
+        );
       }
 
       // Log headers (excluding sensitive ones)
       if (request.headers && Object.keys(request.headers).length > 0) {
         const sanitizedHeaders = this.sanitizeHeaders(request.headers);
-        console.log(colors.cyan(`📋 Headers: ${colors.white(JSON.stringify(sanitizedHeaders, null, 2))}`));
+        console.log(
+          colors.cyan(
+            `📋 Headers: ${colors.white(JSON.stringify(sanitizedHeaders, null, 2))}`,
+          ),
+        );
       }
-      
-      console.log(colors.yellow('══════════════════════════════════════════════════════════════════════════════'));
+
+      console.log(
+        colors.yellow(
+          '══════════════════════════════════════════════════════════════════════════════',
+        ),
+      );
       console.log();
     } catch (error) {
       console.log(`Error printing request details: ${error}`);
@@ -70,17 +126,31 @@ export class GlobalExceptionFilter implements ExceptionFilter {
   private printErrorDetails(exception: unknown): void {
     try {
       console.log(colors.magenta('🔍 ERROR DETAILS'));
-      console.log(colors.magenta('══════════════════════════════════════════════════════════════════════════════'));
-      
+      console.log(
+        colors.magenta(
+          '══════════════════════════════════════════════════════════════════════════════',
+        ),
+      );
+
       if (exception instanceof HttpException) {
         const response = exception.getResponse();
-        console.log(colors.cyan(`🏷️  Exception Type: ${colors.white('HttpException')}`));
-        console.log(colors.cyan(`📊 Response: ${colors.white(JSON.stringify(response, null, 2))}`));
+        console.log(
+          colors.cyan(`🏷️  Exception Type: ${colors.white('HttpException')}`),
+        );
+        console.log(
+          colors.cyan(
+            `📊 Response: ${colors.white(JSON.stringify(response, null, 2))}`,
+          ),
+        );
       } else if (exception instanceof Error) {
-        console.log(colors.cyan(`🏷️  Exception Type: ${colors.white('Error')}`));
+        console.log(
+          colors.cyan(`🏷️  Exception Type: ${colors.white('Error')}`),
+        );
         console.log(colors.cyan(`📝 Name: ${colors.white(exception.name)}`));
-        console.log(colors.cyan(`💬 Message: ${colors.white(exception.message)}`));
-        
+        console.log(
+          colors.cyan(`💬 Message: ${colors.white(exception.message)}`),
+        );
+
         // Print stack trace in a formatted way
         if (exception.stack) {
           console.log(colors.cyan(`📚 Stack Trace:`));
@@ -90,29 +160,55 @@ export class GlobalExceptionFilter implements ExceptionFilter {
             console.log(color(`   ${line.trim()}`));
           });
           if (exception.stack.split('\n').length > 11) {
-            console.log(colors.gray(`   ... and ${exception.stack.split('\n').length - 11} more lines`));
+            console.log(
+              colors.gray(
+                `   ... and ${exception.stack.split('\n').length - 11} more lines`,
+              ),
+            );
           }
         }
       } else {
-        console.log(colors.cyan(`🏷️  Exception Type: ${colors.white('Unknown')}`));
-        console.log(colors.cyan(`📝 Value: ${colors.white(String(exception))}`));
+        console.log(
+          colors.cyan(`🏷️  Exception Type: ${colors.white('Unknown')}`),
+        );
+        console.log(
+          colors.cyan(`📝 Value: ${colors.white(String(exception))}`),
+        );
       }
-      
-      console.log(colors.magenta('══════════════════════════════════════════════════════════════════════════════'));
+
+      console.log(
+        colors.magenta(
+          '══════════════════════════════════════════════════════════════════════════════',
+        ),
+      );
       console.log();
     } catch (error) {
       console.log(`Error printing error details: ${error}`);
     }
   }
 
-  private printErrorSummary(status: number, message: string, url: string): void {
+  private printErrorSummary(
+    status: number,
+    message: string,
+    url: string,
+  ): void {
     try {
       console.log(colors.blue('📊 SUMMARY'));
-      console.log(colors.blue('══════════════════════════════════════════════════════════════════════════════'));
-      console.log(colors.cyan(`📊 Status Code: ${colors.white(status.toString())}`));
+      console.log(
+        colors.blue(
+          '══════════════════════════════════════════════════════════════════════════════',
+        ),
+      );
+      console.log(
+        colors.cyan(`📊 Status Code: ${colors.white(status.toString())}`),
+      );
       console.log(colors.cyan(`📝 Message: ${colors.white(message)}`));
       console.log(colors.cyan(`📍 URL: ${colors.white(url || 'Unknown')}`));
-      console.log(colors.blue('══════════════════════════════════════════════════════════════════════════════'));
+      console.log(
+        colors.blue(
+          '══════════════════════════════════════════════════════════════════════════════',
+        ),
+      );
       console.log();
     } catch (error) {
       console.log(`Error printing error summary: ${error}`);
@@ -122,11 +218,27 @@ export class GlobalExceptionFilter implements ExceptionFilter {
   private printResponseDetails(status: number, responseData: any): void {
     try {
       console.log(colors.green('📤 RESPONSE SENT'));
-      console.log(colors.green('══════════════════════════════════════════════════════════════════════════════'));
-      console.log(colors.cyan(`📊 Status Code: ${colors.white(status.toString())}`));
-      console.log(colors.cyan(`📦 Response Data: ${colors.white(JSON.stringify(responseData, null, 2))}`));
-      console.log(colors.cyan(`⏰ Timestamp: ${colors.white(new Date().toISOString())}`));
-      console.log(colors.green('══════════════════════════════════════════════════════════════════════════════'));
+      console.log(
+        colors.green(
+          '══════════════════════════════════════════════════════════════════════════════',
+        ),
+      );
+      console.log(
+        colors.cyan(`📊 Status Code: ${colors.white(status.toString())}`),
+      );
+      console.log(
+        colors.cyan(
+          `📦 Response Data: ${colors.white(JSON.stringify(responseData, null, 2))}`,
+        ),
+      );
+      console.log(
+        colors.cyan(`⏰ Timestamp: ${colors.white(new Date().toISOString())}`),
+      );
+      console.log(
+        colors.green(
+          '══════════════════════════════════════════════════════════════════════════════',
+        ),
+      );
       console.log();
     } catch (error) {
       console.log(`Error printing response details: ${error}`);
@@ -145,7 +257,7 @@ export class GlobalExceptionFilter implements ExceptionFilter {
       500: 'Internal Server Error',
       502: 'Bad Gateway',
       503: 'Service Unavailable',
-      504: 'Gateway Timeout'
+      504: 'Gateway Timeout',
     };
     return statusMap[status] || 'Unknown Status';
   }
@@ -161,15 +273,22 @@ export class GlobalExceptionFilter implements ExceptionFilter {
   private sanitizeSensitiveData(data: any): any {
     try {
       if (typeof data === 'object' && data !== null) {
-        const sensitiveFields = ['password', 'token', 'secret', 'key', 'authorization', 'cookie'];
+        const sensitiveFields = [
+          'password',
+          'token',
+          'secret',
+          'key',
+          'authorization',
+          'cookie',
+        ];
         const sanitized = { ...data };
-        
-        sensitiveFields.forEach(field => {
+
+        sensitiveFields.forEach((field) => {
           if (sanitized[field]) {
             sanitized[field] = '***REDACTED***';
           }
         });
-        
+
         return sanitized;
       }
       return data;
@@ -183,19 +302,22 @@ export class GlobalExceptionFilter implements ExceptionFilter {
       if (!headers || typeof headers !== 'object') {
         return { error: 'Invalid headers object' };
       }
-      
+
       const sensitiveHeaders = ['authorization', 'cookie', 'x-api-key'];
       const sanitized = { ...headers };
-      
-      sensitiveHeaders.forEach(header => {
+
+      sensitiveHeaders.forEach((header) => {
         if (sanitized[header]) {
           sanitized[header] = '***REDACTED***';
         }
       });
-      
+
       return sanitized;
     } catch (error) {
-      return { error: 'Error sanitizing headers', originalHeaders: String(headers) };
+      return {
+        error: 'Error sanitizing headers',
+        originalHeaders: String(headers),
+      };
     }
   }
 
@@ -225,7 +347,9 @@ export class GlobalExceptionFilter implements ExceptionFilter {
           message = exception;
         }
       } catch (error) {
-        console.log(colors.red(`❌ Error determining exception details: ${error}`));
+        console.log(
+          colors.red(`❌ Error determining exception details: ${error}`),
+        );
         status = HttpStatus.INTERNAL_SERVER_ERROR;
         message = 'Internal server error';
       }
@@ -253,16 +377,23 @@ export class GlobalExceptionFilter implements ExceptionFilter {
           response.status(status).json(responseData);
           this.printResponseDetails(status, responseData);
         } else {
-          console.log(colors.yellow('⚠️  Headers already sent, cannot send error response'));
+          console.log(
+            colors.yellow(
+              '⚠️  Headers already sent, cannot send error response',
+            ),
+          );
         }
       } catch (responseError) {
         console.log(colors.red(`❌ Error sending response: ${responseError}`));
       }
-
     } catch (filterError) {
       // Fallback error handling to prevent crashes
-      console.log(colors.red(`❌ Critical error in GlobalExceptionFilter: ${filterError}`));
-      
+      console.log(
+        colors.red(
+          `❌ Critical error in GlobalExceptionFilter: ${filterError}`,
+        ),
+      );
+
       try {
         // Attempt to send a basic error response
         const ctx = host.switchToHttp();
@@ -275,7 +406,9 @@ export class GlobalExceptionFilter implements ExceptionFilter {
           });
         }
       } catch (fallbackError) {
-        console.log(colors.red(`❌ Fallback error handling failed: ${fallbackError}`));
+        console.log(
+          colors.red(`❌ Fallback error handling failed: ${fallbackError}`),
+        );
       }
     }
   }

@@ -7,34 +7,74 @@ export class LoggerService implements NestMiddleware {
   private debugMode = { logs: true };
 
   private logger = {
-    green: ({ status, message, url, body, method }: { status: string; message: string; url: string; body: string; method: string }) => {
+    green: ({
+      status,
+      message,
+      url,
+      body,
+      method,
+    }: {
+      status: string;
+      message: string;
+      url: string;
+      body: string;
+      method: string;
+    }) => {
       try {
         console.log();
         console.log(colors.green(`Success (Status Code: ${status}) `));
-        console.log(colors.green(`===============================================`));
-        console.log(colors.green(`Response URL: ${url} (Request Method: ${method}) `));
-        console.log(colors.green(`===============================================`));
+        console.log(
+          colors.green(`===============================================`),
+        );
+        console.log(
+          colors.green(`Response URL: ${url} (Request Method: ${method}) `),
+        );
+        console.log(
+          colors.green(`===============================================`),
+        );
         console.log();
         console.log(colors.green(`Response Body: ${message}`));
-        console.log(colors.green(`===============================================`));
+        console.log(
+          colors.green(`===============================================`),
+        );
       } catch (error) {
         console.log('Logger error in green method:', error);
       }
     },
-    red: ({ status, message, url, body, method }: { status: string; message: string; url: string; body: string; method: string }) => {
+    red: ({
+      status,
+      message,
+      url,
+      body,
+      method,
+    }: {
+      status: string;
+      message: string;
+      url: string;
+      body: string;
+      method: string;
+    }) => {
       try {
         console.log();
         console.log(colors.red(`Error (Status Code: ${status}) `));
-        console.log(colors.red(`===============================================`));
-        console.log(colors.red(`Response URL: ${url} (Request Method: ${method}) `));
-        console.log(colors.red(`===============================================`));
+        console.log(
+          colors.red(`===============================================`),
+        );
+        console.log(
+          colors.red(`Response URL: ${url} (Request Method: ${method}) `),
+        );
+        console.log(
+          colors.red(`===============================================`),
+        );
         console.log();
         console.log(colors.red(`Response Body: ${message}`));
-        console.log(colors.red(`===============================================`));
+        console.log(
+          colors.red(`===============================================`),
+        );
       } catch (error) {
         console.log('Logger error in red method:', error);
       }
-    }
+    },
   };
 
   use(req: Request, res: Response, next: NextFunction) {
@@ -47,16 +87,18 @@ export class LoggerService implements NestMiddleware {
 
       // Validate request object properties
       if (!req.originalUrl || !req.method) {
-        console.log('Logger middleware: Request missing required properties (originalUrl or method)');
+        console.log(
+          'Logger middleware: Request missing required properties (originalUrl or method)',
+        );
         return next();
       }
 
       // Request logging
       this.requestLogger(req, res, next);
-      
+
       // Response logging
       this.responseLogger(req, res, next);
-      
+
       next();
     } catch (error) {
       console.log('Logger middleware error:', error);
@@ -72,11 +114,19 @@ export class LoggerService implements NestMiddleware {
       if (isLoggingEnabled && req && req.originalUrl && req.method) {
         console.log();
         console.log(colors.blue(`New Request`));
-        console.log(colors.blue(`===============================================`));
-        console.log(colors.blue(`Request URL: ${req.originalUrl} (Request Method: ${req.method}) `));
-        console.log(colors.blue(`===============================================`));
+        console.log(
+          colors.blue(`===============================================`),
+        );
+        console.log(
+          colors.blue(
+            `Request URL: ${req.originalUrl} (Request Method: ${req.method}) `,
+          ),
+        );
+        console.log(
+          colors.blue(`===============================================`),
+        );
         console.log();
-        
+
         // Safely stringify request body with better error handling
         let requestBody: string;
         try {
@@ -90,14 +140,20 @@ export class LoggerService implements NestMiddleware {
         } catch (parseError) {
           requestBody = `Error parsing body: ${parseError.message}`;
         }
-        
+
         console.log(colors.blue(`Request Body: ${requestBody}`));
-        console.log(colors.blue(`===============================================`));
-        
+        console.log(
+          colors.blue(`===============================================`),
+        );
+
         // Log headers for debugging
         if (req.headers['content-type']) {
-          console.log(colors.blue(`Content-Type: ${req.headers['content-type']}`));
-          console.log(colors.blue(`===============================================`));
+          console.log(
+            colors.blue(`Content-Type: ${req.headers['content-type']}`),
+          );
+          console.log(
+            colors.blue(`===============================================`),
+          );
         }
       }
     } catch (error) {
@@ -105,7 +161,11 @@ export class LoggerService implements NestMiddleware {
     }
   };
 
-  private responseLogger = (req: Request, res: Response, next: NextFunction) => {
+  private responseLogger = (
+    req: Request,
+    res: Response,
+    next: NextFunction,
+  ) => {
     try {
       if (!res || typeof res.send !== 'function') {
         console.log('Response logger: Invalid response object');
@@ -135,7 +195,7 @@ export class LoggerService implements NestMiddleware {
           // Handle sensitive fields
           if (parsedData && typeof parsedData === 'object') {
             const sensitiveFields = ['datatohide', 'password', 'token'];
-            sensitiveFields.forEach(field => {
+            sensitiveFields.forEach((field) => {
               if (parsedData[field]) {
                 parsedData[field] = '... :)';
               }
@@ -144,15 +204,16 @@ export class LoggerService implements NestMiddleware {
           }
 
           // Determine log color based on status code
-          const logMark = (res.statusCode >= 200 && res.statusCode < 300) ? 'green' : 'red';
-          
+          const logMark =
+            res.statusCode >= 200 && res.statusCode < 300 ? 'green' : 'red';
+
           if (this.debugMode.logs) {
             this.logger[logMark]({
               status: res.statusCode.toString(),
               message: logMessage,
               url: req.originalUrl || 'Unknown URL',
               body: req.body ? JSON.stringify(req.body, null, 2) : 'No body',
-              method: req.method || 'Unknown Method'
+              method: req.method || 'Unknown Method',
             });
           }
         } catch (error) {
