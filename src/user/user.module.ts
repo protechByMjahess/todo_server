@@ -6,9 +6,12 @@ import { UserController } from './user.controller';
 import { PrismaService } from '../prisma.service';
 import { EmailService } from './email.service';
 import { CustomJwtService } from './jwt.service';
+import { JwtStrategy } from './jwt.strategy';
+import { PassportModule } from '@nestjs/passport';
 
 @Module({
   imports: [
+    PassportModule.register({ defaultStrategy: 'jwt' }),
     JwtModule.registerAsync({
       imports: [ConfigModule],
       useFactory: async (configService: ConfigService) => ({
@@ -19,7 +22,7 @@ import { CustomJwtService } from './jwt.service';
     }),
   ],
   controllers: [UserController],
-  providers: [UserService, PrismaService, EmailService, CustomJwtService],
-  exports: [UserService],
-})
+  providers: [UserService, PrismaService, EmailService, CustomJwtService, JwtStrategy],
+  exports: [UserService, CustomJwtService, JwtStrategy],
+}
 export class UserModule {}
