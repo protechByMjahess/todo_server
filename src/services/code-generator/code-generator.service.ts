@@ -19,6 +19,21 @@ export class CodeGeneratorService {
   }
 
   /**
+   * Generates a secure 6-digit reset code for password reset
+   * @returns A 6-digit string code
+   */
+  generateResetCode(): string {
+    try {
+      // Generate a random 6-digit number between 100000 and 999999
+      const code = randomInt(100000, 1000000);
+      return code.toString();
+    } catch (error) {
+      console.error('Error generating reset code:', error);
+      throw new InternalServerErrorException('Failed to generate reset code');
+    }
+  }
+
+  /**
    * Generates a secure reset token for password reset
    * @returns A 32-character hexadecimal string
    */
@@ -54,6 +69,16 @@ export class CodeGeneratorService {
    * @returns Date object representing expiry time
    */
   getVerificationCodeExpiry(): Date {
+    const expiry = new Date();
+    expiry.setMinutes(expiry.getMinutes() + 15); // 15 minutes expiry
+    return expiry;
+  }
+
+  /**
+   * Calculates the expiry time for reset codes (15 minutes)
+   * @returns Date object representing expiry time
+   */
+  getResetCodeExpiry(): Date {
     const expiry = new Date();
     expiry.setMinutes(expiry.getMinutes() + 15); // 15 minutes expiry
     return expiry;

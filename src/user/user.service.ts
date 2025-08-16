@@ -334,71 +334,117 @@ export class UserService {
   async forgotPassword(
     forgotPasswordDto: ForgotPasswordDto,
   ): Promise<{ message: string }> {
-    // Find user by email
-    const user = await this.prisma.user.findUnique({
-      where: { email: forgotPasswordDto.email },
-    });
+    try {
+      // Validate email format (already done by DTO, but double-check)
+      if (!forgotPasswordDto.email || !forgotPasswordDto.email.trim()) {
+        throw new BadRequestException('Email is required');
+      }
 
-    if (!user) {
-      // Don't reveal if user exists or not for security
+      // Find user by email
+      const user = await this.prisma.user.findUnique({
+        where: { email: forgotPasswordDto.email.trim().toLowerCase() },
+      });
+
+      if (!user) {
+        // Don't reveal if user exists or not for security
+        return {
+          message:
+            'If an account with that email exists, a password reset code has been sent.',
+        };
+      }
+
+      // Check if user is verified (optional security measure)
+      if (!user.isEmailVerified) {
+        return {
+          message:
+            'If an account with that email exists, a password reset code has been sent.',
+        };
+      }
+
+      // Generate reset code and expiry
+      const resetCode = this.codeGeneratorService.generateResetCode();
+      const resetCodeExpiry = this.codeGeneratorService.getResetCodeExpiry();
+
+      // Update user with reset code
+      await this.prisma.user.update({
+        where: { email: forgotPasswordDto.email.trim().toLowerCase() },
+        data: {
+          resetCode,
+          resetCodeExpiry,
+        },
+      });
+
+      // Send password reset email
+      await this.emailService.sendPasswordResetEmail(
+        forgotPasswordDto.email.trim().toLowerCase(),
+        resetCode,
+      );
+
+      return {
+        message:
+          'If an account with that email exists, a password reset code has been sent.',
+      };
+    } catch (error) {
+      // Log the error for debugging but don't expose it to the user
+      console.error('Error in forgotPassword:', error);
+      
+      // Return a generic message for security
+      return {
+        message:
+          'If an account with that email exists, a password reset code has been sent.',
+      };
     }
-
-    // Generate reset token and expiry
-    const resetToken = this.codeGeneratorService.generateResetToken();
-    const resetTokenExpiry = this.codeGeneratorService.getResetTokenExpiry();
-
-    // Update user with reset token
-    await this.prisma.user.update({
-      where: { email: forgotPasswordDto.email },
-      data: {
-        resetToken,
-        resetTokenExpiry,
-      },
-    });
-
-    // Send password reset email
-    await this.emailService.sendPasswordResetEmail(
-      forgotPasswordDto.email,
-      resetToken,
-    );
-
-    return {
-      message:
-        'If an account with that email exists, a password reset link has been sent.',
-    };
   }
 
   async resetPassword(
     resetPasswordDto: ResetPasswordDto,
   ): Promise<{ message: string }> {
-    // Find user by reset token
-    const user = await this.prisma.user.findFirst({
-      where: {
-        resetToken: resetPasswordDto.token,
-        resetTokenExpiry: {
-          gt: new Date(),
+    try {
+      // Validate input
+      if (!resetPasswordDto.resetCode || !resetPasswordDto.newPassword) {
+        throw new BadRequestException('Reset code and new password are required');
+      }
+
+      // Validate password strength (optional enhancement)
+      if (resetPasswordDto.newPassword.length < 6) {
+        throw new BadRequestException('Password must be at least 6 characters long');
+      }
+
+      // Find user by reset code
+      const user = await this.prisma.user.findFirst({
+        where: {
+          resetCode: resetPasswordDto.resetCode,
+          resetCodeExpiry: {
+            gt: new Date(),
+          },
         },
-      },
-    });
+      });
 
-    if (!user) {
-      throw new BadRequestException('Invalid or expired reset token');
+      if (!user) {
+        throw new BadRequestException('Invalid or expired reset code');
+      }
+
+      // Hash new password
+      const hashedPassword = await bcrypt.hash(resetPasswordDto.newPassword, 10);
+
+      // Update user password and clear reset code
+      await this.prisma.user.update({
+        where: { id: user.id },
+        data: {
+          password: hashedPassword,
+          resetCode: null,
+          resetCodeExpiry: null,
+        },
+      });
+
+      return { message: 'Password has been reset successfully' };
+    } catch (error) {
+      if (error instanceof BadRequestException) {
+        throw error;
+      }
+      console.error('Error in resetPassword:', error);
+      throw new BadRequestException('Failed to reset password. Please try again.');
     }
-
-    // Hash new password
-    const hashedPassword = await bcrypt.hash(resetPasswordDto.newPassword, 10);
-
-    // Update user password and clear reset token
-    await this.prisma.user.update({
-      where: { id: user.id },
-      data: {
-        password: hashedPassword,
-        resetToken: null,
-        resetTokenExpiry: null,
-      },
-    });
-
-    return { message: 'Password has been reset successfully' };
   }
 
   async logout(userId: string): Promise<{ message: string }> {

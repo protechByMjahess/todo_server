@@ -145,7 +145,7 @@ export class UserController {
 
   @Post('reset-password')
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Reset password with token' })
+  @ApiOperation({ summary: 'Reset password with 6-digit code' })
   @ApiResponse({
     status: 200,
     description: 'Password reset successful',
@@ -159,7 +159,7 @@ export class UserController {
       },
     },
   })
-  @ApiResponse({ status: 400, description: 'Invalid or expired reset token' })
+  @ApiResponse({ status: 400, description: 'Invalid or expired reset code' })
   async resetPassword(@Body() resetPasswordDto: ResetPasswordDto) {
     return this.userService.resetPassword(resetPasswordDto);
   }

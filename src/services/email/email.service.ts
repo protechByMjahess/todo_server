@@ -50,21 +50,19 @@ export class EmailService {
   /**
    * Sends a password reset email to the user
    * @param email User's email address
-   * @param resetToken Reset token for password reset
+   * @param resetCode 6-digit reset code for password reset
    * @returns Promise<void>
    */
   async sendPasswordResetEmail(
     email: string,
-    resetToken: string,
+    resetCode: string,
   ): Promise<void> {
     try {
-      const resetUrl = `http://localhost:3000/reset-password?token=${resetToken}`;
-
       const mailOptions = {
         from: 'dollarrami75@gmail.com',
         to: email,
-        subject: 'Password Reset Request',
-        html: this.getPasswordResetEmailTemplate(resetUrl),
+        subject: 'Password Reset Request - Your 6-Digit Code',
+        html: this.getPasswordResetEmailTemplate(resetCode),
       };
 
       await this.transporter.sendMail(mailOptions);
@@ -194,7 +192,7 @@ export class EmailService {
   /**
    * Generates HTML template for password reset email
    */
-  private getPasswordResetEmailTemplate(resetUrl: string): string {
+  private getPasswordResetEmailTemplate(resetCode: string): string {
     return `
       <!DOCTYPE html>
       <html lang="en">
@@ -207,7 +205,19 @@ export class EmailService {
           .container { max-width: 600px; margin: 0 auto; padding: 20px; }
           .header { background: #dc3545; color: white; padding: 20px; text-align: center; border-radius: 5px 5px 0 0; }
           .content { background: #f8f9fa; padding: 30px; border-radius: 0 0 5px 5px; }
-          .reset-button { display: inline-block; padding: 15px 30px; background-color: #dc3545; color: white; text-decoration: none; border-radius: 5px; font-weight: bold; margin: 20px 0; }
+          .reset-code { 
+            display: inline-block; 
+            padding: 20px; 
+            background-color: #dc3545; 
+            color: white; 
+            font-size: 32px; 
+            font-weight: bold; 
+            text-align: center; 
+            border-radius: 10px; 
+            margin: 20px 0; 
+            letter-spacing: 5px;
+            font-family: 'Courier New', monospace;
+          }
           .footer { text-align: center; margin-top: 20px; color: #666; font-size: 14px; }
           .warning { background: #fff3cd; border: 1px solid #ffeaa7; padding: 15px; border-radius: 5px; margin: 20px 0; }
         </style>
@@ -220,19 +230,19 @@ export class EmailService {
           <div class="content">
             <h2>Password Reset</h2>
             <p>You requested a password reset for your account.</p>
-            <p>Click the button below to reset your password:</p>
+            <p>Your 6-digit reset code is:</p>
             
-            <a href="${resetUrl}" class="reset-button">Reset Password</a>
+            <div class="reset-code">${resetCode}</div>
             
             <p><strong>Important:</strong></p>
             <ul>
-              <li>This link will expire in 1 hour</li>
+              <li>This code will expire in 15 minutes</li>
               <li>If you didn't request this reset, please ignore this email</li>
               <li>Your password will remain unchanged until you complete the reset process</li>
             </ul>
             
             <div class="warning">
-              <strong>Security Notice:</strong> Our team will never ask for your password or send you password reset links unless you specifically request them.
+              <strong>Security Notice:</strong> Our team will never ask for your password or send you password reset codes unless you specifically request them.
             </div>
             
             <p>If you have any questions, please contact our support team.</p>
