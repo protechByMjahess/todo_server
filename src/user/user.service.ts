@@ -448,12 +448,35 @@ export class UserService {
   }
 
   async logout(userId: string): Promise<{ message: string }> {
-    // Clear refresh token
-    await this.prisma.user.update({
-      where: { id: userId },
-      data: { refreshToken: null },
-    });
+    try {
+      // Check if user exists and has a refresh token
+      const user = await this.prisma.user.findUnique({
+        where: { id: userId },
+        select: { id: true, refreshToken: true },
+      });
 
-    return { message: 'Logged out successfully' };
+      if (!user) {
+        throw new NotFoundException('User not found');
+      }
+
+      // Check if user is already logged out (no refresh token)
+      if (!user.refreshToken) {
+        return { message: 'User is already logged out' };
+      }
+
+      // Clear refresh token
+      await this.prisma.user.update({
+        where: { id: userId },
+        data: { refreshToken: null },
+      });
+
+      return { message: 'Logged out successfully' };
+    } catch (error) {
+      if (error instanceof NotFoundException) {
+        throw error;
+      }
+      console.error('Error in logout:', error);
+      throw new BadRequestException('Failed to logout. Please try again.');
+    }
   }
 }

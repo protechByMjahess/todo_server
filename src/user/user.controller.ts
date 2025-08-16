@@ -171,16 +171,21 @@ export class UserController {
   @ApiOperation({ summary: 'User logout' })
   @ApiResponse({
     status: 200,
-    description: 'Logout successful',
+    description: 'Logout successful or user already logged out',
     schema: {
       type: 'object',
       properties: {
-        message: { type: 'string', example: 'Logged out successfully' },
+        message: { 
+          type: 'string', 
+          example: 'Logged out successfully',
+          description: 'Either "Logged out successfully" or "User is already logged out"'
+        },
       },
     },
   })
   @ApiResponse({ status: 400, description: 'Bad request' })
   @ApiResponse({ status: 401, description: 'Unauthorized' })
+  @ApiResponse({ status: 404, description: 'User not found' })
   async logout(@Req() req: any) {
     return this.userService.logout(req.user.id);
   }
