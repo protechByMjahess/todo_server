@@ -46,7 +46,7 @@ export class TodosService {
     });
   }
 
-  async findOne(id: string, userId: string): Promise<Todo> {
+  private async findOne(id: string, userId: string): Promise<Todo> {
     const todo = await (this.prisma as any).todo.findUnique({
       where: { id },
     });

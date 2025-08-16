@@ -56,18 +56,7 @@ export class TodosController {
     return this.todosService.findAll(filterDto, req.user.id);
   }
 
-  @Get(':id')
-  @ApiOperation({ summary: 'Get a specific todo item by ID' })
-  @ApiResponse({
-    status: 200,
-    description: 'Return the todo item.',
-    type: Todo,
-  })
-  @ApiResponse({ status: 401, description: 'Unauthorized.' })
-  @ApiResponse({ status: 404, description: 'Todo not found.' })
-  findOne(@Param('id') id: string, @Request() req) {
-    return this.todosService.findOne(id, req.user.id);
-  }
+
 
   @Patch(':id')
   @ApiOperation({ summary: 'Update a todo item' })
