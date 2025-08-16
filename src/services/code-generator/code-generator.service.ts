@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, InternalServerErrorException } from '@nestjs/common';
 import { randomInt } from 'crypto';
 
 @Injectable()
@@ -8,9 +8,14 @@ export class CodeGeneratorService {
    * @returns A 6-digit string code
    */
   generateVerificationCode(): string {
-    // Generate a random 6-digit number between 100000 and 999999
-    const code = randomInt(100000, 1000000);
-    return code.toString();
+    try {
+      // Generate a random 6-digit number between 100000 and 999999
+      const code = randomInt(100000, 1000000);
+      return code.toString();
+    } catch (error) {
+      console.error('Error generating verification code:', error);
+      throw new InternalServerErrorException('Failed to generate verification code');
+    }
   }
 
   /**
@@ -18,7 +23,14 @@ export class CodeGeneratorService {
    * @returns A 32-character hexadecimal string
    */
   generateResetToken(): string {
-    return randomInt(0, Number.MAX_SAFE_INTEGER).toString(16).padStart(32, '0');
+    try {
+      // Use a safe range that won't exceed Node.js crypto limits
+      const maxSafeValue = 281474976710655;
+      return randomInt(0, maxSafeValue).toString(16).padStart(32, '0');
+    } catch (error) {
+      console.error('Error generating reset token:', error);
+      throw new InternalServerErrorException('Failed to generate reset token');
+    }
   }
 
   /**
@@ -26,7 +38,15 @@ export class CodeGeneratorService {
    * @returns A 64-character hexadecimal string
    */
   generateRefreshToken(): string {
-    return randomInt(0, Number.MAX_SAFE_INTEGER).toString(16).padStart(64, '0');
+    try {
+      // Use a safe range that won't exceed Node.js crypto limits
+      // Maximum safe value for randomInt is 2^48 - 1 (281474976710655)
+      const maxSafeValue = 281474976710655;
+      return randomInt(0, maxSafeValue).toString(16).padStart(64, '0');
+    } catch (error) {
+      console.error('Error generating refresh token:', error);
+      throw new InternalServerErrorException('Failed to generate refresh token');
+    }
   }
 
   /**

@@ -75,77 +75,126 @@ export class UserService {
   }
 
   async verifyEmail(verifyEmailDto: VerifyEmailDto): Promise<AuthResponseDto> {
-    // Find user by email
-    const user = await this.prisma.user.findUnique({
-      where: { email: verifyEmailDto.email },
-    });
+    try {
+      // Find user by email
+      const user = await this.prisma.user.findUnique({
+        where: { email: verifyEmailDto.email },
+      });
 
-    if (!user) {
-      throw new NotFoundException('User not found');
-    }
+      if (!user) {
+        throw new NotFoundException('User not found');
+      }
 
-    if (user.isEmailVerified) {
-      throw new BadRequestException('Email is already verified');
-    }
+      // Validate user properties
+      const { isEmailVerified, verificationCode, verificationCodeExpiry } =
+        user;
 
-    // Check if verification code matches
-    if (user.verificationCode !== verifyEmailDto.verificationCode) {
-      throw new BadRequestException('Invalid verification code');
-    }
+      if (isEmailVerified) {
+        throw new BadRequestException('Email is already verified');
+      }
 
-    // Check if verification code is expired
-    if (user.verificationCodeExpiry) {
-      if (this.codeGeneratorService.isCodeExpired(user.verificationCodeExpiry)) {
+      // Check if verification code exists and matches
+      if (!verificationCode) {
+        throw new BadRequestException(
+          'No verification code found. Please request a new one.',
+        );
+      }
+
+      if (verificationCode !== verifyEmailDto.verificationCode) {
+        throw new BadRequestException('Invalid verification code');
+      }
+
+      // Check if verification code is expired
+      if (
+        verificationCodeExpiry &&
+        this.codeGeneratorService.isCodeExpired(verificationCodeExpiry)
+      ) {
         throw new BadRequestException(
           'Verification code has expired. Please request a new one.',
         );
       }
+
+      // Mark email as verified and clear verification code
+      const updatedUser = await this.prisma.user.update({
+        where: { id: user.id },
+        data: {
+          isEmailVerified: true,
+          verificationCode: null,
+          verificationCodeExpiry: null,
+        },
+      });
+
+      // Generate tokens
+      const accessToken = this.customJwtService.generateAccessToken(
+        updatedUser.id,
+        updatedUser.email,
+      );
+      const refreshToken = this.codeGeneratorService.generateRefreshToken();
+
+      // Update refresh token in database
+      await this.prisma.user.update({
+        where: { id: updatedUser.id },
+        data: { refreshToken },
+      });
+
+      const result = {
+        user: updatedUser,
+        accessToken,
+        refreshToken,
+      };
+
+      // Send emails asynchronously without blocking the response
+      // Use try-catch to prevent email failures from crashing the verification process
+      void this.sendVerificationEmailsAsync(
+        result.user.email,
+        result.user.name,
+      );
+
+      return {
+        accessToken: result.accessToken,
+        refreshToken: result.refreshToken,
+        user: {
+          id: result.user.id,
+          name: result.user.name,
+          email: result.user.email,
+        },
+      };
+    } catch (error) {
+      // Re-throw known exceptions
+      if (
+        error instanceof NotFoundException ||
+        error instanceof BadRequestException
+      ) {
+        throw error;
+      }
+
+      // Log unexpected errors and throw a generic error
+      console.error('Unexpected error in verifyEmail:', error);
+      throw new BadRequestException(
+        'An error occurred during email verification. Please try again.',
+      );
     }
+  }
 
-    // Mark email as verified and clear verification code
-    const updatedUser = await this.prisma.user.update({
-      where: { id: user.id },
-      data: {
-        isEmailVerified: true,
-        verificationCode: null,
-        verificationCodeExpiry: null,
-      },
-    });
+  /**
+   * Sends verification success and welcome emails asynchronously
+   * This method runs in the background and doesn't block the main verification flow
+   */
+  private async sendVerificationEmailsAsync(
+    email: string,
+    name: string,
+  ): Promise<void> {
+    try {
+      // Send verification success email
+      await this.emailService.sendVerificationSuccessEmail(email, name);
 
-    // Generate tokens
-    const accessToken = this.customJwtService.generateAccessToken(
-      updatedUser.id,
-      updatedUser.email,
-    );
-    const refreshToken = this.codeGeneratorService.generateRefreshToken();
-
-    // Update refresh token in database
-    await this.prisma.user.update({
-      where: { id: updatedUser.id },
-      data: { refreshToken },
-    });
-
-    // Send verification success email
-    await this.emailService.sendVerificationSuccessEmail(
-      updatedUser.email,
-      updatedUser.name,
-    );
-
-    // Send welcome email
-    await this.emailService.sendWelcomeEmail(
-      updatedUser.email,
-      updatedUser.name,
-    );
-
-    return {
-      accessToken,
-      refreshToken,
-      user: {
-        id: updatedUser.id,
-        name: updatedUser.name,
-        email: updatedUser.email,
-      },
-    };
+      // Send welcome email
+      await this.emailService.sendWelcomeEmail(email, name);
+    } catch (error) {
+      // Log email errors but don't throw - emails are not critical for verification
+      console.error('Failed to send verification emails:', error);
+      // Optionally, you could implement a retry mechanism or queue system here
+    }
   }
 
   async resendVerificationCode(email: string): Promise<{ message: string }> {
