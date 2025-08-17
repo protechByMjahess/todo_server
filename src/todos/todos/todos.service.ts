@@ -20,7 +20,7 @@ export class TodosService {
     const result = await (this.prisma as any).todo.create({
       data: {
         ...createTodoDto,
-        date: new Date(createTodoDto.date),
+        dueDate: new Date(createTodoDto.dueDate),
         user: {
           connect: { id: userId },
         },
@@ -31,7 +31,7 @@ export class TodosService {
   }
 
   async findAll(filterDto: FilterTodoDto, userId: string): Promise<Todo[]> {
-    const { completed, sortBy = TodoSortField.DATE } = filterDto;
+    const { completed, sortBy = TodoSortField.DUE_DATE } = filterDto;
 
     return await (this.prisma as any).todo.findMany({
       where: {
@@ -40,7 +40,7 @@ export class TodosService {
       },
       orderBy: [
         { priority: 'desc' },      // Primary: Order by priority (highest first)
-        { date: 'asc' },           // Secondary: Order by date (earliest first)
+        { dueDate: 'asc' },        // Secondary: Order by due date (earliest first)
         { createdAt: 'asc' }       // Tertiary: Order by creation time for consistency
       ],
     });
@@ -75,7 +75,7 @@ export class TodosService {
       where: { id },
       data: {
         ...updateTodoDto,
-        ...(updateTodoDto.date && { date: new Date(updateTodoDto.date) }),
+        ...(updateTodoDto.dueDate && { dueDate: new Date(updateTodoDto.dueDate) }),
       },
     });
   }

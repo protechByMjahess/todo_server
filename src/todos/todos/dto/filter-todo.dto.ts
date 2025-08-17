@@ -3,7 +3,7 @@ import { IsBoolean, IsEnum, IsOptional } from 'class-validator';
 import { Transform } from 'class-transformer';
 
 export enum TodoSortField {
-  DATE = 'date',
+  DUE_DATE = 'dueDate',
   PRIORITY = 'priority',
   CREATED_AT = 'createdAt',
 }
@@ -27,9 +27,9 @@ export class FilterTodoDto {
     description: 'Field to sort by',
     required: false,
     enum: TodoSortField,
-    default: TodoSortField.DATE,
+    default: TodoSortField.DUE_DATE,
   })
   @IsOptional()
   @IsEnum(TodoSortField)
-  sortBy?: TodoSortField = TodoSortField.DATE;
+  sortBy?: TodoSortField = TodoSortField.DUE_DATE;
 }

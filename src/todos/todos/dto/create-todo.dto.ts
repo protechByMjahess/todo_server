@@ -11,6 +11,13 @@ import { ApiProperty } from '@nestjs/swagger';
 
 export class CreateTodoDto {
   @ApiProperty({
+    description: 'The title of the todo item',
+    example: 'Complete project documentation',
+  })
+  @IsNotEmpty()
+  title: string;
+
+  @ApiProperty({
     description: 'The description of the todo item',
     example: 'Complete the project documentation',
   })
@@ -34,7 +41,7 @@ export class CreateTodoDto {
     example: '2023-12-31T23:59:59Z',
   })
   @IsDateString()
-  date: string;
+  dueDate: string;
 
   @ApiProperty({
     description: 'Whether the todo item is completed',

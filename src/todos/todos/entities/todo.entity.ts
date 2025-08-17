@@ -4,6 +4,9 @@ export class Todo {
   @ApiProperty({ description: 'The unique identifier of the todo item' })
   id: string;
 
+  @ApiProperty({ description: 'The title of the todo item' })
+  title: string;
+
   @ApiProperty({ description: 'The description of the todo item' })
   description: string;
 
@@ -16,7 +19,7 @@ export class Todo {
   priority: number;
 
   @ApiProperty({ description: 'The due date of the todo item' })
-  date: Date;
+  dueDate: Date;
 
   @ApiProperty({ description: 'Whether the todo item is completed' })
   completed: boolean;
