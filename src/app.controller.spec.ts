@@ -31,7 +31,9 @@ describe('AppController', () => {
 
     it('should call appService.getHello method', () => {
       const mockResult = 'Hello World!';
-      const getHelloSpy = jest.spyOn(appService, 'getHello').mockReturnValue(mockResult);
+      const getHelloSpy = jest
+        .spyOn(appService, 'getHello')
+        .mockReturnValue(mockResult);
 
       const result = appController.getHello();
 

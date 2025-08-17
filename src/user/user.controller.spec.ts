@@ -106,7 +106,8 @@ describe('UserController', () => {
       };
 
       const expectedResponse = {
-        message: 'Account created successfully. Please check your email for verification code.',
+        message:
+          'Account created successfully. Please check your email for verification code.',
         userId: 'clx1234567890abcdef',
       };
 
@@ -127,7 +128,8 @@ describe('UserController', () => {
       };
 
       const expectedResponse = {
-        message: 'Account created successfully. Please check your email for verification code.',
+        message:
+          'Account created successfully. Please check your email for verification code.',
         userId: 'clx9876543210fedcba',
       };
 
@@ -198,7 +200,9 @@ describe('UserController', () => {
         message: 'New verification code has been sent to your email.',
       };
 
-      mockUserService.resendVerificationCode.mockResolvedValue(expectedResponse);
+      mockUserService.resendVerificationCode.mockResolvedValue(
+        expectedResponse,
+      );
 
       const result = await controller.resendVerificationCode({ email });
 
@@ -213,7 +217,9 @@ describe('UserController', () => {
         message: 'New verification code has been sent to your email.',
       };
 
-      mockUserService.resendVerificationCode.mockResolvedValue(expectedResponse);
+      mockUserService.resendVerificationCode.mockResolvedValue(
+        expectedResponse,
+      );
 
       const result = await controller.resendVerificationCode({ email });
 
@@ -331,7 +337,8 @@ describe('UserController', () => {
       };
 
       const expectedResponse = {
-        message: 'If an account with that email exists, a password reset link has been sent.',
+        message:
+          'If an account with that email exists, a password reset link has been sent.',
       };
 
       mockUserService.forgotPassword.mockResolvedValue(expectedResponse);
@@ -339,7 +346,9 @@ describe('UserController', () => {
       const result = await controller.forgotPassword(forgotPasswordDto);
 
       expect(result).toEqual(expectedResponse);
-      expect(userService.forgotPassword).toHaveBeenCalledWith(forgotPasswordDto);
+      expect(userService.forgotPassword).toHaveBeenCalledWith(
+        forgotPasswordDto,
+      );
       expect(userService.forgotPassword).toHaveBeenCalledTimes(1);
     });
 
@@ -349,7 +358,8 @@ describe('UserController', () => {
       };
 
       const expectedResponse = {
-        message: 'If an account with that email exists, a password reset link has been sent.',
+        message:
+          'If an account with that email exists, a password reset link has been sent.',
       };
 
       mockUserService.forgotPassword.mockResolvedValue(expectedResponse);
@@ -357,7 +367,9 @@ describe('UserController', () => {
       const result = await controller.forgotPassword(forgotPasswordDto);
 
       expect(result).toEqual(expectedResponse);
-      expect(userService.forgotPassword).toHaveBeenCalledWith(forgotPasswordDto);
+      expect(userService.forgotPassword).toHaveBeenCalledWith(
+        forgotPasswordDto,
+      );
     });
   });
 
@@ -448,7 +460,9 @@ describe('UserController', () => {
       const error = new Error('User already exists');
       mockUserService.signup.mockRejectedValue(error);
 
-      await expect(controller.signup(signupDto)).rejects.toThrow('User already exists');
+      await expect(controller.signup(signupDto)).rejects.toThrow(
+        'User already exists',
+      );
       expect(userService.signup).toHaveBeenCalledWith(signupDto);
     });
 
@@ -461,7 +475,9 @@ describe('UserController', () => {
       const error = new Error('Invalid email format');
       mockUserService.login.mockRejectedValue(error);
 
-      await expect(controller.login(loginDto)).rejects.toThrow('Invalid email format');
+      await expect(controller.login(loginDto)).rejects.toThrow(
+        'Invalid email format',
+      );
     });
   });
 
@@ -474,7 +490,8 @@ describe('UserController', () => {
       };
 
       const expectedResponse = {
-        message: 'Account created successfully. Please check your email for verification code.',
+        message:
+          'Account created successfully. Please check your email for verification code.',
         userId: 'clx1234567890abcdef',
       };
 

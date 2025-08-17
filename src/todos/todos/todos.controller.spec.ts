@@ -83,7 +83,10 @@ describe('TodosController', () => {
       const result = await controller.create(createTodoDto, mockRequest as any);
 
       expect(result).toEqual(mockTodo);
-      expect(todosService.create).toHaveBeenCalledWith(createTodoDto, mockUser.id);
+      expect(todosService.create).toHaveBeenCalledWith(
+        createTodoDto,
+        mockUser.id,
+      );
       expect(todosService.create).toHaveBeenCalledTimes(1);
     });
 
@@ -102,7 +105,10 @@ describe('TodosController', () => {
       const result = await controller.create(createTodoDto, mockRequest as any);
 
       expect(result).toEqual(expectedTodo);
-      expect(todosService.create).toHaveBeenCalledWith(createTodoDto, mockUser.id);
+      expect(todosService.create).toHaveBeenCalledWith(
+        createTodoDto,
+        mockUser.id,
+      );
     });
 
     it('should handle create todo with minimal required fields', async () => {
@@ -119,7 +125,10 @@ describe('TodosController', () => {
       const result = await controller.create(createTodoDto, mockRequest as any);
 
       expect(result).toEqual(expectedTodo);
-      expect(todosService.create).toHaveBeenCalledWith(createTodoDto, mockUser.id);
+      expect(todosService.create).toHaveBeenCalledWith(
+        createTodoDto,
+        mockUser.id,
+      );
     });
   });
 
@@ -185,10 +194,18 @@ describe('TodosController', () => {
       const expectedTodo = { ...mockTodo, ...updateTodoDto };
       mockTodosService.update.mockResolvedValue(expectedTodo);
 
-      const result = await controller.update(todoId, updateTodoDto, mockRequest as any);
+      const result = await controller.update(
+        todoId,
+        updateTodoDto,
+        mockRequest as any,
+      );
 
       expect(result).toEqual(expectedTodo);
-      expect(todosService.update).toHaveBeenCalledWith(todoId, updateTodoDto, mockUser.id);
+      expect(todosService.update).toHaveBeenCalledWith(
+        todoId,
+        updateTodoDto,
+        mockUser.id,
+      );
       expect(todosService.update).toHaveBeenCalledTimes(1);
     });
 
@@ -201,10 +218,18 @@ describe('TodosController', () => {
       const expectedTodo = { ...mockTodo, title: 'New Title Only' };
       mockTodosService.update.mockResolvedValue(expectedTodo);
 
-      const result = await controller.update(todoId, updateTodoDto, mockRequest as any);
+      const result = await controller.update(
+        todoId,
+        updateTodoDto,
+        mockRequest as any,
+      );
 
       expect(result).toEqual(expectedTodo);
-      expect(todosService.update).toHaveBeenCalledWith(todoId, updateTodoDto, mockUser.id);
+      expect(todosService.update).toHaveBeenCalledWith(
+        todoId,
+        updateTodoDto,
+        mockUser.id,
+      );
     });
 
     it('should update todo priority only', async () => {
@@ -216,10 +241,18 @@ describe('TodosController', () => {
       const expectedTodo = { ...mockTodo, priority: 3 };
       mockTodosService.update.mockResolvedValue(expectedTodo);
 
-      const result = await controller.update(todoId, updateTodoDto, mockRequest as any);
+      const result = await controller.update(
+        todoId,
+        updateTodoDto,
+        mockRequest as any,
+      );
 
       expect(result).toEqual(expectedTodo);
-      expect(todosService.update).toHaveBeenCalledWith(todoId, updateTodoDto, mockUser.id);
+      expect(todosService.update).toHaveBeenCalledWith(
+        todoId,
+        updateTodoDto,
+        mockUser.id,
+      );
     });
 
     it('should update todo dueDate only', async () => {
@@ -228,13 +261,24 @@ describe('TodosController', () => {
         dueDate: '2024-02-01T00:00:00Z',
       };
 
-      const expectedTodo = { ...mockTodo, dueDate: new Date('2024-02-01T00:00:00Z') };
+      const expectedTodo = {
+        ...mockTodo,
+        dueDate: new Date('2024-02-01T00:00:00Z'),
+      };
       mockTodosService.update.mockResolvedValue(expectedTodo);
 
-      const result = await controller.update(todoId, updateTodoDto, mockRequest as any);
+      const result = await controller.update(
+        todoId,
+        updateTodoDto,
+        mockRequest as any,
+      );
 
       expect(result).toEqual(expectedTodo);
-      expect(todosService.update).toHaveBeenCalledWith(todoId, updateTodoDto, mockUser.id);
+      expect(todosService.update).toHaveBeenCalledWith(
+        todoId,
+        updateTodoDto,
+        mockUser.id,
+      );
     });
 
     it('should update todo description only', async () => {
@@ -246,10 +290,18 @@ describe('TodosController', () => {
       const expectedTodo = { ...mockTodo, description: 'Updated description' };
       mockTodosService.update.mockResolvedValue(expectedTodo);
 
-      const result = await controller.update(todoId, updateTodoDto, mockRequest as any);
+      const result = await controller.update(
+        todoId,
+        updateTodoDto,
+        mockRequest as any,
+      );
 
       expect(result).toEqual(expectedTodo);
-      expect(todosService.update).toHaveBeenCalledWith(todoId, updateTodoDto, mockUser.id);
+      expect(todosService.update).toHaveBeenCalledWith(
+        todoId,
+        updateTodoDto,
+        mockUser.id,
+      );
     });
 
     it('should update multiple fields at once', async () => {
@@ -265,17 +317,28 @@ describe('TodosController', () => {
       const expectedTodo = { ...mockTodo, ...updateTodoDto };
       mockTodosService.update.mockResolvedValue(expectedTodo);
 
-      const result = await controller.update(todoId, updateTodoDto, mockRequest as any);
+      const result = await controller.update(
+        todoId,
+        updateTodoDto,
+        mockRequest as any,
+      );
 
       expect(result).toEqual(expectedTodo);
-      expect(todosService.update).toHaveBeenCalledWith(todoId, updateTodoDto, mockUser.id);
+      expect(todosService.update).toHaveBeenCalledWith(
+        todoId,
+        updateTodoDto,
+        mockUser.id,
+      );
     });
   });
 
   describe('DELETE /todos/:id - remove', () => {
     it('should delete a todo successfully', async () => {
       const todoId = 'todo123';
-      const expectedResponse = { success: true, message: 'Todo deleted successfully' };
+      const expectedResponse = {
+        success: true,
+        message: 'Todo deleted successfully',
+      };
 
       mockTodosService.remove.mockResolvedValue(expectedResponse);
 
@@ -288,7 +351,10 @@ describe('TodosController', () => {
 
     it('should handle deletion of non-existent todo', async () => {
       const todoId = 'nonexistent';
-      const expectedResponse = { success: true, message: 'Todo deleted successfully' };
+      const expectedResponse = {
+        success: true,
+        message: 'Todo deleted successfully',
+      };
 
       mockTodosService.remove.mockResolvedValue(expectedResponse);
 
@@ -311,10 +377,13 @@ describe('TodosController', () => {
       const error = new Error('Database connection failed');
       mockTodosService.create.mockRejectedValue(error);
 
-      await expect(controller.create(createTodoDto, mockRequest as any)).rejects.toThrow(
-        'Database connection failed',
+      await expect(
+        controller.create(createTodoDto, mockRequest as any),
+      ).rejects.toThrow('Database connection failed');
+      expect(todosService.create).toHaveBeenCalledWith(
+        createTodoDto,
+        mockUser.id,
       );
-      expect(todosService.create).toHaveBeenCalledWith(createTodoDto, mockUser.id);
     });
 
     it('should handle validation errors from service', async () => {
@@ -325,9 +394,9 @@ describe('TodosController', () => {
       const error = new Error('Invalid priority value');
       mockTodosService.update.mockRejectedValue(error);
 
-      await expect(controller.update('todo123', updateTodoDto, mockRequest as any)).rejects.toThrow(
-        'Invalid priority value',
-      );
+      await expect(
+        controller.update('todo123', updateTodoDto, mockRequest as any),
+      ).rejects.toThrow('Invalid priority value');
     });
   });
 
@@ -348,7 +417,10 @@ describe('TodosController', () => {
 
       await controller.create(createTodoDto, mockRequest as any);
 
-      expect(todosService.create).toHaveBeenCalledWith(createTodoDto, mockUser.id);
+      expect(todosService.create).toHaveBeenCalledWith(
+        createTodoDto,
+        mockUser.id,
+      );
     });
   });
 });

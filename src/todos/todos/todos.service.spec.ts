@@ -17,6 +17,9 @@ describe('TodosService', () => {
       update: jest.fn(),
       delete: jest.fn(),
     },
+    $connect: jest.fn(),
+    $disconnect: jest.fn(),
+    $queryRaw: jest.fn(),
   };
 
   beforeEach(async () => {
@@ -32,6 +35,10 @@ describe('TodosService', () => {
 
     service = module.get<TodosService>(TodosService);
     prismaService = module.get<PrismaService>(PrismaService);
+  });
+
+  afterEach(() => {
+    jest.clearAllMocks();
   });
 
   it('should be defined', () => {
@@ -108,6 +115,41 @@ describe('TodosService', () => {
         ],
       });
     });
+
+    it('should filter by completed status when provided', async () => {
+      const userId = 'user123';
+      const filterDto = { completed: true };
+      const expectedTodos = [
+        {
+          id: 'todo1',
+          title: 'Completed Todo',
+          description: 'Description 1',
+          priority: 3,
+          dueDate: new Date(),
+          completed: true,
+          createdAt: new Date(),
+          updatedAt: new Date(),
+          userId: 'user123',
+        },
+      ];
+
+      mockPrismaService.todo.findMany.mockResolvedValue(expectedTodos);
+
+      const result = await service.findAll(filterDto, userId);
+
+      expect(result).toEqual(expectedTodos);
+      expect(mockPrismaService.todo.findMany).toHaveBeenCalledWith({
+        where: {
+          userId: 'user123',
+          completed: true,
+        },
+        orderBy: [
+          { priority: 'desc' },
+          { dueDate: 'asc' },
+          { createdAt: 'asc' },
+        ],
+      });
+    });
   });
 
   describe('findOne', () => {
@@ -142,6 +184,78 @@ describe('TodosService', () => {
       await expect(service['findOne'](todoId, userId)).rejects.toThrow(
         ForbiddenException,
       );
+    });
+  });
+
+  describe('update', () => {
+    it('should update a todo successfully', async () => {
+      const todoId = 'todo123';
+      const userId = 'user123';
+      const updateTodoDto: UpdateTodoDto = {
+        title: 'Updated Todo',
+        completed: true,
+      };
+
+      const existingTodo = {
+        id: todoId,
+        userId,
+        title: 'Original Todo',
+        description: 'Original Description',
+        priority: 2,
+        dueDate: new Date(),
+        completed: false,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      };
+
+      const updatedTodo = {
+        ...existingTodo,
+        ...updateTodoDto,
+        updatedAt: new Date(),
+      };
+
+      mockPrismaService.todo.findUnique.mockResolvedValue(existingTodo);
+      mockPrismaService.todo.update.mockResolvedValue(updatedTodo);
+
+      const result = await service.update(todoId, updateTodoDto, userId);
+
+      expect(result).toEqual(updatedTodo);
+      expect(mockPrismaService.todo.update).toHaveBeenCalledWith({
+        where: { id: todoId },
+        data: updateTodoDto,
+      });
+    });
+  });
+
+  describe('remove', () => {
+    it('should remove a todo successfully', async () => {
+      const todoId = 'todo123';
+      const userId = 'user123';
+
+      const existingTodo = {
+        id: todoId,
+        userId,
+        title: 'Todo to Delete',
+        description: 'Description',
+        priority: 2,
+        dueDate: new Date(),
+        completed: false,
+        createdAt: new Date(),
+        updatedAt: new Date(),
+      };
+
+      mockPrismaService.todo.findUnique.mockResolvedValue(existingTodo);
+      mockPrismaService.todo.delete.mockResolvedValue(existingTodo);
+
+      const result = await service.remove(todoId, userId);
+
+      expect(result).toEqual({
+        success: true,
+        message: 'Todo deleted successfully',
+      });
+      expect(mockPrismaService.todo.delete).toHaveBeenCalledWith({
+        where: { id: todoId },
+      });
     });
   });
 });

@@ -16,7 +16,7 @@ describe('UpdateTodoDto', () => {
 
     it('should have all fields from CreateTodoDto as optional', () => {
       const updateDto = new UpdateTodoDto();
-      
+
       // All fields should be optional
       expect(updateDto.title).toBeUndefined();
       expect(updateDto.description).toBeUndefined();

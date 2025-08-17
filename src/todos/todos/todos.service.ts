@@ -7,14 +7,14 @@ import {
 import { CreateTodoDto } from './dto/create-todo.dto';
 import { UpdateTodoDto } from './dto/update-todo.dto';
 import { PrismaService } from '../../prisma.service';
-import { FilterTodoDto, TodoSortField } from './dto/filter-todo.dto';
+import { FilterTodoDto } from './dto/filter-todo.dto';
 import { Todo } from './entities/todo.entity';
 
 @Injectable()
 export class TodosService {
   private readonly logger = new Logger(TodosService.name);
 
-  constructor(private readonly prisma: PrismaService & { todo: any }) {}
+  constructor(private readonly prisma: PrismaService) {}
 
   async create(createTodoDto: CreateTodoDto, userId: string): Promise<Todo> {
     const result = await this.prisma.todo.create({
