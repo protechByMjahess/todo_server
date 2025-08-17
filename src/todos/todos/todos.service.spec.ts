@@ -4,6 +4,8 @@ import { PrismaService } from '../../prisma.service';
 import { CreateTodoDto } from './dto/create-todo.dto';
 import { UpdateTodoDto } from './dto/update-todo.dto';
 import { NotFoundException, ForbiddenException } from '@nestjs/common';
+import { FilterTodoDto, TodoSortField } from './dto/filter-todo.dto';
+import { BadRequestException } from '@nestjs/common';
 
 describe('TodosService', () => {
   let service: TodosService;
@@ -13,6 +15,7 @@ describe('TodosService', () => {
     todo: {
       create: jest.fn(),
       findMany: jest.fn(),
+      count: jest.fn(),
       findUnique: jest.fn(),
       update: jest.fn(),
       delete: jest.fn(),
@@ -102,10 +105,17 @@ describe('TodosService', () => {
       ];
 
       mockPrismaService.todo.findMany.mockResolvedValue(expectedTodos);
+      mockPrismaService.todo.count.mockResolvedValue(1);
 
       const result = await service.findAll({}, userId);
 
-      expect(result).toEqual(expectedTodos);
+      expect(result.data).toEqual(expectedTodos);
+      expect(result.meta.page).toBe(1);
+      expect(result.meta.limit).toBe(10);
+      expect(result.meta.total).toBe(1);
+      expect(result.meta.totalPages).toBe(1);
+      expect(result.meta.hasNextPage).toBe(false);
+      expect(result.meta.hasPrevPage).toBe(false);
       expect(mockPrismaService.todo.findMany).toHaveBeenCalledWith({
         where: { userId: 'user123' },
         orderBy: [
@@ -113,6 +123,11 @@ describe('TodosService', () => {
           { dueDate: 'asc' },
           { createdAt: 'asc' },
         ],
+        skip: 0,
+        take: 10,
+      });
+      expect(mockPrismaService.todo.count).toHaveBeenCalledWith({
+        where: { userId: 'user123' },
       });
     });
 
@@ -134,10 +149,17 @@ describe('TodosService', () => {
       ];
 
       mockPrismaService.todo.findMany.mockResolvedValue(expectedTodos);
+      mockPrismaService.todo.count.mockResolvedValue(1);
 
       const result = await service.findAll(filterDto, userId);
 
-      expect(result).toEqual(expectedTodos);
+      expect(result.data).toEqual(expectedTodos);
+      expect(result.meta.page).toBe(1);
+      expect(result.meta.limit).toBe(10);
+      expect(result.meta.total).toBe(1);
+      expect(result.meta.totalPages).toBe(1);
+      expect(result.meta.hasNextPage).toBe(false);
+      expect(result.meta.hasPrevPage).toBe(false);
       expect(mockPrismaService.todo.findMany).toHaveBeenCalledWith({
         where: {
           userId: 'user123',
@@ -148,6 +170,14 @@ describe('TodosService', () => {
           { dueDate: 'asc' },
           { createdAt: 'asc' },
         ],
+        skip: 0,
+        take: 10,
+      });
+      expect(mockPrismaService.todo.count).toHaveBeenCalledWith({
+        where: {
+          userId: 'user123',
+          completed: true,
+        },
       });
     });
   });
@@ -256,6 +286,82 @@ describe('TodosService', () => {
       expect(mockPrismaService.todo.delete).toHaveBeenCalledWith({
         where: { id: todoId },
       });
+    });
+  });
+
+  describe('findAll with pagination', () => {
+    it('should return paginated todos with correct metadata', async () => {
+      const mockTodos = [
+        { id: '1', title: 'Todo 1', description: 'Description 1', priority: 1, dueDate: new Date(), completed: false, userId: 'user1', createdAt: new Date(), updatedAt: new Date() },
+        { id: '2', title: 'Todo 2', description: 'Description 2', priority: 2, dueDate: new Date(), completed: false, userId: 'user1', createdAt: new Date(), updatedAt: new Date() },
+      ];
+
+      const mockTotal = 25;
+
+      mockPrismaService.todo.findMany.mockResolvedValue(mockTodos);
+      mockPrismaService.todo.count.mockResolvedValue(mockTotal);
+
+      const filterDto: FilterTodoDto = {
+        page: 2,
+        limit: 10,
+        completed: false,
+        sortBy: TodoSortField.PRIORITY,
+      };
+
+      const result = await service.findAll(filterDto, 'user1');
+
+      expect(result.data).toEqual(mockTodos);
+      expect(result.meta.page).toBe(2);
+      expect(result.meta.limit).toBe(10);
+      expect(result.meta.total).toBe(25);
+      expect(result.meta.totalPages).toBe(3);
+      expect(result.meta.hasNextPage).toBe(true);
+      expect(result.meta.hasPrevPage).toBe(true);
+
+      expect(mockPrismaService.todo.findMany).toHaveBeenCalledWith({
+        where: { userId: 'user1', completed: false },
+        orderBy: [
+          { priority: 'desc' },
+          { dueDate: 'asc' },
+          { createdAt: 'asc' },
+        ],
+        skip: 10,
+        take: 10,
+      });
+
+      expect(mockPrismaService.todo.count).toHaveBeenCalledWith({
+        where: { userId: 'user1', completed: false },
+      });
+    });
+
+    it('should throw BadRequestException for invalid pagination parameters', async () => {
+      const filterDto: FilterTodoDto = {
+        page: 0,
+        limit: 5,
+      };
+
+      await expect(service.findAll(filterDto, 'user1')).rejects.toThrow(
+        BadRequestException,
+      );
+    });
+
+    it('should use default pagination values when not provided', async () => {
+      const mockTodos = [
+        { id: '1', title: 'Todo 1', description: 'Description 1', priority: 1, dueDate: new Date(), completed: false, userId: 'user1', createdAt: new Date(), updatedAt: new Date() },
+      ];
+
+      mockPrismaService.todo.findMany.mockResolvedValue(mockTodos);
+      mockPrismaService.todo.count.mockResolvedValue(1);
+
+      const filterDto: FilterTodoDto = {};
+
+      const result = await service.findAll(filterDto, 'user1');
+
+      expect(result.meta.page).toBe(1);
+      expect(result.meta.limit).toBe(10);
+      expect(result.meta.totalPages).toBe(1);
+      expect(result.meta.hasNextPage).toBe(false);
+      expect(result.meta.hasPrevPage).toBe(false);
     });
   });
 });
