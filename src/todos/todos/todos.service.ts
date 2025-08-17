@@ -17,7 +17,7 @@ export class TodosService {
   constructor(private readonly prisma: PrismaService) {}
 
   async create(createTodoDto: CreateTodoDto, userId: string): Promise<Todo> {
-    const result = await (this.prisma as any).todo.create({
+    const result = await this.prisma.todo.create({
       data: {
         ...createTodoDto,
         dueDate: new Date(createTodoDto.dueDate),
@@ -31,23 +31,23 @@ export class TodosService {
   }
 
   async findAll(filterDto: FilterTodoDto, userId: string): Promise<Todo[]> {
-    const { completed, sortBy = TodoSortField.DUE_DATE } = filterDto;
+    const { completed } = filterDto;
 
-    return await (this.prisma as any).todo.findMany({
+    return await this.prisma.todo.findMany({
       where: {
         userId,
         ...(completed !== undefined && { completed }),
       },
       orderBy: [
-        { priority: 'desc' },      // Primary: Order by priority (highest first)
-        { dueDate: 'asc' },        // Secondary: Order by due date (earliest first)
-        { createdAt: 'asc' }       // Tertiary: Order by creation time for consistency
+        { priority: 'desc' }, // Primary: Order by priority (highest first)
+        { dueDate: 'asc' }, // Secondary: Order by due date (earliest first)
+        { createdAt: 'asc' }, // Tertiary: Order by creation time for consistency
       ],
     });
   }
 
   private async findOne(id: string, userId: string): Promise<Todo> {
-    const todo = await (this.prisma as any).todo.findUnique({
+    const todo = await this.prisma.todo.findUnique({
       where: { id },
     });
 
@@ -71,11 +71,13 @@ export class TodosService {
   ): Promise<Todo> {
     await this.findOne(id, userId);
 
-    return await (this.prisma as any).todo.update({
+    return await this.prisma.todo.update({
       where: { id },
       data: {
         ...updateTodoDto,
-        ...(updateTodoDto.dueDate && { dueDate: new Date(updateTodoDto.dueDate) }),
+        ...(updateTodoDto.dueDate && {
+          dueDate: new Date(updateTodoDto.dueDate),
+        }),
       },
     });
   }
@@ -86,7 +88,7 @@ export class TodosService {
   ): Promise<{ success: boolean; message: string }> {
     await this.findOne(id, userId);
 
-    await (this.prisma as any).todo.delete({
+    await this.prisma.todo.delete({
       where: { id },
     });
 

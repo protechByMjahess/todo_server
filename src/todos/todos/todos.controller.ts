@@ -56,8 +56,6 @@ export class TodosController {
     return this.todosService.findAll(filterDto, req.user.id);
   }
 
-
-
   @Patch(':id')
   @ApiOperation({ summary: 'Update a todo item' })
   @ApiResponse({

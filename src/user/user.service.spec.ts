@@ -61,7 +61,8 @@ describe('UserService', () => {
     service = module.get<UserService>(UserService);
     prismaService = module.get<PrismaService>(PrismaService);
     customJwtService = module.get<CustomJwtService>(CustomJwtService);
-    codeGeneratorService = module.get<CodeGeneratorService>(CodeGeneratorService);
+    codeGeneratorService =
+      module.get<CodeGeneratorService>(CodeGeneratorService);
   });
 
   it('should be defined', () => {
@@ -82,7 +83,9 @@ describe('UserService', () => {
         refreshToken: 'valid-refresh-token',
       };
 
-      jest.spyOn(prismaService.user, 'findFirst').mockResolvedValue(mockUser as any);
+      jest
+        .spyOn(prismaService.user, 'findFirst')
+        .mockResolvedValue(mockUser as any);
 
       await expect(service.refreshToken(refreshTokenDto)).rejects.toThrow(
         UnauthorizedException,

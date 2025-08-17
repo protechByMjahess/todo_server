@@ -14,7 +14,9 @@ export class CodeGeneratorService {
       return code.toString();
     } catch (error) {
       console.error('Error generating verification code:', error);
-      throw new InternalServerErrorException('Failed to generate verification code');
+      throw new InternalServerErrorException(
+        'Failed to generate verification code',
+      );
     }
   }
 
@@ -60,7 +62,9 @@ export class CodeGeneratorService {
       return randomInt(0, maxSafeValue).toString(16).padStart(64, '0');
     } catch (error) {
       console.error('Error generating refresh token:', error);
-      throw new InternalServerErrorException('Failed to generate refresh token');
+      throw new InternalServerErrorException(
+        'Failed to generate refresh token',
+      );
     }
   }
 

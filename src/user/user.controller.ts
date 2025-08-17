@@ -90,7 +90,7 @@ export class UserController {
     return this.userService.resendVerificationCode(body.email);
   }
 
-  @Post('login') 
+  @Post('login')
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: 'User login' })
   @ApiResponse({
@@ -116,7 +116,10 @@ export class UserController {
     type: AuthResponseDto,
   })
   @ApiResponse({ status: 400, description: 'Bad request' })
-  @ApiResponse({ status: 401, description: 'Invalid refresh token or email mismatch' })
+  @ApiResponse({
+    status: 401,
+    description: 'Invalid refresh token or email mismatch',
+  })
   async refreshToken(@Body() refreshTokenDto: RefreshTokenDto) {
     return this.userService.refreshToken(refreshTokenDto);
   }
@@ -175,10 +178,11 @@ export class UserController {
     schema: {
       type: 'object',
       properties: {
-        message: { 
-          type: 'string', 
+        message: {
+          type: 'string',
           example: 'Logged out successfully',
-          description: 'Either "Logged out successfully" or "User is already logged out"'
+          description:
+            'Either "Logged out successfully" or "User is already logged out"',
         },
       },
     },

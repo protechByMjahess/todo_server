@@ -387,7 +387,7 @@ export class UserService {
     } catch (error) {
       // Log the error for debugging but don't expose it to the user
       console.error('Error in forgotPassword:', error);
-      
+
       // Return a generic message for security
       return {
         message:
@@ -402,12 +402,16 @@ export class UserService {
     try {
       // Validate input
       if (!resetPasswordDto.resetCode || !resetPasswordDto.newPassword) {
-        throw new BadRequestException('Reset code and new password are required');
+        throw new BadRequestException(
+          'Reset code and new password are required',
+        );
       }
 
       // Validate password strength (optional enhancement)
       if (resetPasswordDto.newPassword.length < 6) {
-        throw new BadRequestException('Password must be at least 6 characters long');
+        throw new BadRequestException(
+          'Password must be at least 6 characters long',
+        );
       }
 
       // Find user by reset code
@@ -425,7 +429,10 @@ export class UserService {
       }
 
       // Hash new password
-      const hashedPassword = await bcrypt.hash(resetPasswordDto.newPassword, 10);
+      const hashedPassword = await bcrypt.hash(
+        resetPasswordDto.newPassword,
+        10,
+      );
 
       // Update user password and clear reset code
       await this.prisma.user.update({
@@ -443,7 +450,9 @@ export class UserService {
         throw error;
       }
       console.error('Error in resetPassword:', error);
-      throw new BadRequestException('Failed to reset password. Please try again.');
+      throw new BadRequestException(
+        'Failed to reset password. Please try again.',
+      );
     }
   }
 
