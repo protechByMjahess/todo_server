@@ -39,21 +39,97 @@ export class TodosService {
 
   async findAll(filterDto: FilterTodoDto, userId: string): Promise<PaginatedResponseDto<Todo>> {
     try {
-      const { completed, sortBy, page = 1, limit = 10 } = filterDto;
+      const { 
+        title, 
+        description, 
+        completed, 
+        priority, 
+        minPriority, 
+        maxPriority, 
+        dueDate, 
+        dueDateFrom, 
+        dueDateTo, 
+        sortBy, 
+        page = 1, 
+        limit = 10 
+      } = filterDto;
 
       // Validate pagination parameters
       if (page < 1 || limit < 1 || limit > 100) {
         throw new BadRequestException('Invalid pagination parameters');
       }
 
+      // Validate priority range if both min and max are provided
+      if (minPriority !== undefined && maxPriority !== undefined && minPriority > maxPriority) {
+        throw new BadRequestException('Min priority cannot be greater than max priority');
+      }
+
       // Calculate skip value for pagination
       const skip = (page - 1) * limit;
 
       // Build where clause
-      const whereClause = {
+      const whereClause: any = {
         userId,
-        ...(completed !== undefined && { completed }),
       };
+
+      // Add title filter (case-insensitive partial match)
+      if (title) {
+        whereClause.title = {
+          contains: title,
+          mode: 'insensitive',
+        };
+      }
+
+      // Add description filter (case-insensitive partial match)
+      if (description) {
+        whereClause.description = {
+          contains: description,
+          mode: 'insensitive',
+        };
+      }
+
+      // Add completion status filter
+      if (completed !== undefined) {
+        whereClause.completed = completed;
+      }
+
+      // Add priority filters
+      if (priority !== undefined) {
+        whereClause.priority = priority;
+      } else {
+        if (minPriority !== undefined || maxPriority !== undefined) {
+          whereClause.priority = {};
+          if (minPriority !== undefined) {
+            whereClause.priority.gte = minPriority;
+          }
+          if (maxPriority !== undefined) {
+            whereClause.priority.lte = maxPriority;
+          }
+        }
+      }
+
+      // Add due date filters
+      if (dueDate) {
+        // Exact date match (same day)
+        const date = new Date(dueDate);
+        const startOfDay = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+        const endOfDay = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 23, 59, 59, 999);
+        
+        whereClause.dueDate = {
+          gte: startOfDay,
+          lte: endOfDay,
+        };
+      } else {
+        if (dueDateFrom || dueDateTo) {
+          whereClause.dueDate = {};
+          if (dueDateFrom) {
+            whereClause.dueDate.gte = new Date(dueDateFrom);
+          }
+          if (dueDateTo) {
+            whereClause.dueDate.lte = new Date(dueDateTo);
+          }
+        }
+      }
 
       // Build orderBy clause based on sortBy
       let orderBy: any[] = [];
@@ -75,6 +151,13 @@ export class TodosService {
         case 'createdAt':
           orderBy = [
             { createdAt: 'desc' },
+            { priority: 'desc' },
+            { dueDate: 'asc' },
+          ];
+          break;
+        case 'title':
+          orderBy = [
+            { title: 'asc' },
             { priority: 'desc' },
             { dueDate: 'asc' },
           ];

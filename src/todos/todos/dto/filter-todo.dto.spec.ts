@@ -98,9 +98,13 @@ describe('FilterTodoDto', () => {
       expect(TodoSortField.CREATED_AT).toBe('createdAt');
     });
 
-    it('should have exactly 3 enum values', () => {
+    it('should have TITLE field', () => {
+      expect(TodoSortField.TITLE).toBe('title');
+    });
+
+    it('should have exactly 4 enum values', () => {
       const enumValues = Object.values(TodoSortField);
-      expect(enumValues).toHaveLength(3);
+      expect(enumValues).toHaveLength(4);
     });
   });
 

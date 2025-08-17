@@ -75,6 +75,20 @@ export class TodosController {
     example: 10,
   })
   @ApiQuery({
+    name: 'title',
+    required: false,
+    type: String,
+    description: 'Filter by title (partial match)',
+    example: 'meeting',
+  })
+  @ApiQuery({
+    name: 'description',
+    required: false,
+    type: String,
+    description: 'Filter by description (partial match)',
+    example: 'prepare agenda',
+  })
+  @ApiQuery({
     name: 'completed',
     required: false,
     type: Boolean,
@@ -82,9 +96,51 @@ export class TodosController {
     example: false,
   })
   @ApiQuery({
+    name: 'priority',
+    required: false,
+    type: Number,
+    description: 'Filter by exact priority (1-5)',
+    example: 3,
+  })
+  @ApiQuery({
+    name: 'minPriority',
+    required: false,
+    type: Number,
+    description: 'Filter by minimum priority (1-5)',
+    example: 2,
+  })
+  @ApiQuery({
+    name: 'maxPriority',
+    required: false,
+    type: Number,
+    description: 'Filter by maximum priority (1-5)',
+    example: 4,
+  })
+  @ApiQuery({
+    name: 'dueDate',
+    required: false,
+    type: String,
+    description: 'Filter by exact due date (ISO date)',
+    example: '2024-06-15T00:00:00.000Z',
+  })
+  @ApiQuery({
+    name: 'dueDateFrom',
+    required: false,
+    type: String,
+    description: 'Filter by due date from (ISO date)',
+    example: '2024-01-01T00:00:00.000Z',
+  })
+  @ApiQuery({
+    name: 'dueDateTo',
+    required: false,
+    type: String,
+    description: 'Filter by due date to (ISO date)',
+    example: '2024-12-31T23:59:59.999Z',
+  })
+  @ApiQuery({
     name: 'sortBy',
     required: false,
-    enum: ['dueDate', 'priority', 'createdAt'],
+    enum: ['dueDate', 'priority', 'createdAt', 'title'],
     description: 'Sort field',
     example: 'dueDate',
   })
