@@ -20,6 +20,20 @@ export class TodosService {
 
   async create(createTodoDto: CreateTodoDto, userId: string): Promise<Todo> {
     try {
+      // If trying to create a pinned todo, check if user already has 3 pinned todos
+      if (createTodoDto.isPinned === true) {
+        const pinnedCount = await this.prisma.todo.count({
+          where: {
+            userId,
+            isPinned: true,
+          },
+        });
+
+        if (pinnedCount >= 3) {
+          throw new BadRequestException('You can only pin a maximum of 3 todos');
+        }
+      }
+
       const result = await this.prisma.todo.create({
         data: {
           ...createTodoDto,
@@ -133,41 +147,45 @@ export class TodosService {
 
       // Build orderBy clause based on sortBy
       let orderBy: any[] = [];
+      
+      // Always put pinned todos first
+      orderBy.push({ isPinned: 'desc' });
+      
       switch (sortBy) {
         case 'priority':
-          orderBy = [
+          orderBy.push(
             { priority: 'desc' },
             { dueDate: 'asc' },
             { createdAt: 'asc' },
-          ];
+          );
           break;
         case 'dueDate':
-          orderBy = [
+          orderBy.push(
             { dueDate: 'asc' },
             { priority: 'desc' },
             { createdAt: 'asc' },
-          ];
+          );
           break;
         case 'createdAt':
-          orderBy = [
+          orderBy.push(
             { createdAt: 'desc' },
             { priority: 'desc' },
             { dueDate: 'asc' },
-          ];
+          );
           break;
         case 'title':
-          orderBy = [
+          orderBy.push(
             { title: 'asc' },
             { priority: 'desc' },
             { dueDate: 'asc' },
-          ];
+          );
           break;
         default:
-          orderBy = [
+          orderBy.push(
             { priority: 'desc' },
             { dueDate: 'asc' },
             { createdAt: 'asc' },
-          ];
+          );
       }
 
       // Execute queries in parallel for better performance
@@ -238,6 +256,21 @@ export class TodosService {
     userId: string,
   ): Promise<Todo> {
     await this.findOne(id, userId);
+
+    // If trying to pin a todo, check if user already has 3 pinned todos
+    if (updateTodoDto.isPinned === true) {
+      const pinnedCount = await this.prisma.todo.count({
+        where: {
+          userId,
+          isPinned: true,
+          id: { not: id }, // Exclude current todo from count
+        },
+      });
+
+      if (pinnedCount >= 3) {
+        throw new BadRequestException('You can only pin a maximum of 3 todos');
+      }
+    }
 
     return await this.prisma.todo.update({
       where: { id },

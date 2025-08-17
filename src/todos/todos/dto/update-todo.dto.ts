@@ -7,4 +7,5 @@ export class UpdateTodoDto extends PartialType(CreateTodoDto) {
   priority?: number;
   dueDate?: string;
   completed?: boolean;
+  isPinned?: boolean;
 }

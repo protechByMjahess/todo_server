@@ -30,6 +30,7 @@ model Todo {
   description String
   dueDate     DateTime @map("due_date")
   completed   Boolean  @default(false)
+  isPinned    Boolean  @default(false) @map("is_pinned")
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
   userId      String

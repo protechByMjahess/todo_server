@@ -38,6 +38,7 @@ describe('TodosController', () => {
     priority: 2,
     dueDate: new Date('2023-12-31T23:59:59Z'),
     completed: false,
+    isPinned: false,
     createdAt: new Date(),
     updatedAt: new Date(),
     userId: 'user123',

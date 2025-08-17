@@ -24,6 +24,9 @@ export class Todo {
   @ApiProperty({ description: 'Whether the todo item is completed' })
   completed: boolean;
 
+  @ApiProperty({ description: 'Whether the todo item is pinned' })
+  isPinned: boolean;
+
   @ApiProperty({ description: 'The creation timestamp of the todo item' })
   createdAt: Date;
 

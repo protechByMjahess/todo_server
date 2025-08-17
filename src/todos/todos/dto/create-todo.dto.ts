@@ -51,4 +51,14 @@ export class CreateTodoDto {
   @IsBoolean()
   @IsOptional()
   completed?: boolean;
+
+  @ApiProperty({
+    description: 'Whether the todo item is pinned',
+    example: false,
+    required: false,
+    default: false,
+  })
+  @IsBoolean()
+  @IsOptional()
+  isPinned?: boolean;
 }
