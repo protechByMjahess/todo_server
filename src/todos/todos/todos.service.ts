@@ -14,7 +14,7 @@ import { Todo } from './entities/todo.entity';
 export class TodosService {
   private readonly logger = new Logger(TodosService.name);
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(private readonly prisma: PrismaService & { todo: any }) {}
 
   async create(createTodoDto: CreateTodoDto, userId: string): Promise<Todo> {
     const result = await this.prisma.todo.create({
