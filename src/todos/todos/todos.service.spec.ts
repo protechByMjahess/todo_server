@@ -9,7 +9,6 @@ import { BadRequestException } from '@nestjs/common';
 
 describe('TodosService', () => {
   let service: TodosService;
-  let prismaService: PrismaService;
 
   const mockPrismaService = {
     todo: {
@@ -47,7 +46,6 @@ describe('TodosService', () => {
       .compile();
 
     service = module.get<TodosService>(TodosService);
-    prismaService = module.get<PrismaService>(PrismaService);
   });
 
   afterEach(() => {
@@ -344,9 +342,9 @@ describe('TodosService', () => {
       mockPrismaService.todo.count.mockResolvedValue(3);
       mockPrismaService.todo.findUnique.mockResolvedValue(existingTodo);
 
-      await expect(service.update(todoId, updateTodoDto, userId)).rejects.toThrow(
-        BadRequestException,
-      );
+      await expect(
+        service.update(todoId, updateTodoDto, userId),
+      ).rejects.toThrow(BadRequestException);
       expect(mockPrismaService.todo.count).toHaveBeenCalledWith({
         where: {
           userId,
@@ -393,8 +391,30 @@ describe('TodosService', () => {
   describe('findAll with pagination', () => {
     it('should return paginated todos with correct metadata', async () => {
       const mockTodos = [
-        { id: '1', title: 'Todo 1', description: 'Description 1', priority: 1, dueDate: new Date(), completed: false, isPinned: false, userId: 'user1', createdAt: new Date(), updatedAt: new Date() },
-        { id: '2', title: 'Todo 2', description: 'Description 2', priority: 2, dueDate: new Date(), completed: false, isPinned: false, userId: 'user1', createdAt: new Date(), updatedAt: new Date() },
+        {
+          id: '1',
+          title: 'Todo 1',
+          description: 'Description 1',
+          priority: 1,
+          dueDate: new Date(),
+          completed: false,
+          isPinned: false,
+          userId: 'user1',
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        },
+        {
+          id: '2',
+          title: 'Todo 2',
+          description: 'Description 2',
+          priority: 2,
+          dueDate: new Date(),
+          completed: false,
+          isPinned: false,
+          userId: 'user1',
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        },
       ];
 
       const mockTotal = 25;
@@ -449,7 +469,17 @@ describe('TodosService', () => {
 
     it('should use default pagination values when not provided', async () => {
       const mockTodos = [
-        { id: '1', title: 'Todo 1', description: 'Description 1', priority: 1, dueDate: new Date(), completed: false, userId: 'user1', createdAt: new Date(), updatedAt: new Date() },
+        {
+          id: '1',
+          title: 'Todo 1',
+          description: 'Description 1',
+          priority: 1,
+          dueDate: new Date(),
+          completed: false,
+          userId: 'user1',
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        },
       ];
 
       mockPrismaService.todo.findMany.mockResolvedValue(mockTodos);
@@ -470,7 +500,18 @@ describe('TodosService', () => {
   describe('findAll with advanced filtering', () => {
     it('should filter by title with case-insensitive partial match', async () => {
       const mockTodos = [
-        { id: '1', title: 'Team meeting agenda', description: 'Description 1', priority: 1, dueDate: new Date(), completed: false, isPinned: false, userId: 'user1', createdAt: new Date(), updatedAt: new Date() },
+        {
+          id: '1',
+          title: 'Team meeting agenda',
+          description: 'Description 1',
+          priority: 1,
+          dueDate: new Date(),
+          completed: false,
+          isPinned: false,
+          userId: 'user1',
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        },
       ];
 
       mockPrismaService.todo.findMany.mockResolvedValue(mockTodos);
@@ -482,9 +523,9 @@ describe('TodosService', () => {
 
       expect(result.data).toEqual(mockTodos);
       expect(mockPrismaService.todo.findMany).toHaveBeenCalledWith({
-        where: { 
+        where: {
           userId: 'user1',
-          title: { contains: 'meeting', mode: 'insensitive' }
+          title: { contains: 'meeting', mode: 'insensitive' },
         },
         orderBy: [
           { isPinned: 'desc' },
@@ -499,7 +540,18 @@ describe('TodosService', () => {
 
     it('should filter by description with case-insensitive partial match', async () => {
       const mockTodos = [
-        { id: '1', title: 'Todo 1', description: 'Prepare agenda for meeting', priority: 1, dueDate: new Date(), completed: false, isPinned: false, userId: 'user1', createdAt: new Date(), updatedAt: new Date() },
+        {
+          id: '1',
+          title: 'Todo 1',
+          description: 'Prepare agenda for meeting',
+          priority: 1,
+          dueDate: new Date(),
+          completed: false,
+          isPinned: false,
+          userId: 'user1',
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        },
       ];
 
       mockPrismaService.todo.findMany.mockResolvedValue(mockTodos);
@@ -511,9 +563,9 @@ describe('TodosService', () => {
 
       expect(result.data).toEqual(mockTodos);
       expect(mockPrismaService.todo.findMany).toHaveBeenCalledWith({
-        where: { 
+        where: {
           userId: 'user1',
-          description: { contains: 'agenda', mode: 'insensitive' }
+          description: { contains: 'agenda', mode: 'insensitive' },
         },
         orderBy: [
           { isPinned: 'desc' },
@@ -528,8 +580,28 @@ describe('TodosService', () => {
 
     it('should filter by priority range', async () => {
       const mockTodos = [
-        { id: '1', title: 'High Priority Todo', description: 'Description 1', priority: 4, dueDate: new Date(), completed: false, userId: 'user1', createdAt: new Date(), updatedAt: new Date() },
-        { id: '2', title: 'Medium Priority Todo', description: 'Description 2', priority: 3, dueDate: new Date(), completed: false, userId: 'user1', createdAt: new Date(), updatedAt: new Date() },
+        {
+          id: '1',
+          title: 'High Priority Todo',
+          description: 'Description 1',
+          priority: 4,
+          dueDate: new Date(),
+          completed: false,
+          userId: 'user1',
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        },
+        {
+          id: '2',
+          title: 'Medium Priority Todo',
+          description: 'Description 2',
+          priority: 3,
+          dueDate: new Date(),
+          completed: false,
+          userId: 'user1',
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        },
       ];
 
       mockPrismaService.todo.findMany.mockResolvedValue(mockTodos);
@@ -541,9 +613,9 @@ describe('TodosService', () => {
 
       expect(result.data).toEqual(mockTodos);
       expect(mockPrismaService.todo.findMany).toHaveBeenCalledWith({
-        where: { 
+        where: {
           userId: 'user1',
-          priority: { gte: 3, lte: 4 }
+          priority: { gte: 3, lte: 4 },
         },
         orderBy: [
           { isPinned: 'desc' },
@@ -558,7 +630,17 @@ describe('TodosService', () => {
 
     it('should filter by exact priority', async () => {
       const mockTodos = [
-        { id: '1', title: 'High Priority Todo', description: 'Description 1', priority: 5, dueDate: new Date(), completed: false, userId: 'user1', createdAt: new Date(), updatedAt: new Date() },
+        {
+          id: '1',
+          title: 'High Priority Todo',
+          description: 'Description 1',
+          priority: 5,
+          dueDate: new Date(),
+          completed: false,
+          userId: 'user1',
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        },
       ];
 
       mockPrismaService.todo.findMany.mockResolvedValue(mockTodos);
@@ -570,9 +652,9 @@ describe('TodosService', () => {
 
       expect(result.data).toEqual(mockTodos);
       expect(mockPrismaService.todo.findMany).toHaveBeenCalledWith({
-        where: { 
+        where: {
           userId: 'user1',
-          priority: 5
+          priority: 5,
         },
         orderBy: [
           { isPinned: 'desc' },
@@ -587,27 +669,37 @@ describe('TodosService', () => {
 
     it('should filter by due date range', async () => {
       const mockTodos = [
-        { id: '1', title: 'Todo 1', description: 'Description 1', priority: 1, dueDate: new Date('2024-06-15'), completed: false, userId: 'user1', createdAt: new Date(), updatedAt: new Date() },
+        {
+          id: '1',
+          title: 'Todo 1',
+          description: 'Description 1',
+          priority: 1,
+          dueDate: new Date('2024-06-15'),
+          completed: false,
+          userId: 'user1',
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        },
       ];
 
       mockPrismaService.todo.findMany.mockResolvedValue(mockTodos);
       mockPrismaService.todo.count.mockResolvedValue(1);
 
-      const filterDto: FilterTodoDto = { 
+      const filterDto: FilterTodoDto = {
         dueDateFrom: '2024-06-01T00:00:00.000Z',
-        dueDateTo: '2024-06-30T23:59:59.999Z'
+        dueDateTo: '2024-06-30T23:59:59.999Z',
       };
 
       const result = await service.findAll(filterDto, 'user1');
 
       expect(result.data).toEqual(mockTodos);
       expect(mockPrismaService.todo.findMany).toHaveBeenCalledWith({
-        where: { 
+        where: {
           userId: 'user1',
-          dueDate: { 
+          dueDate: {
             gte: new Date('2024-06-01T00:00:00.000Z'),
-            lte: new Date('2024-06-30T23:59:59.999Z')
-          }
+            lte: new Date('2024-06-30T23:59:59.999Z'),
+          },
         },
         orderBy: [
           { isPinned: 'desc' },
@@ -622,7 +714,17 @@ describe('TodosService', () => {
 
     it('should filter by exact due date', async () => {
       const mockTodos = [
-        { id: '1', title: 'Todo 1', description: 'Description 1', priority: 1, dueDate: new Date('2024-06-15'), completed: false, userId: 'user1', createdAt: new Date(), updatedAt: new Date() },
+        {
+          id: '1',
+          title: 'Todo 1',
+          description: 'Description 1',
+          priority: 1,
+          dueDate: new Date('2024-06-15'),
+          completed: false,
+          userId: 'user1',
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        },
       ];
 
       mockPrismaService.todo.findMany.mockResolvedValue(mockTodos);
@@ -634,12 +736,12 @@ describe('TodosService', () => {
 
       expect(result.data).toEqual(mockTodos);
       expect(mockPrismaService.todo.findMany).toHaveBeenCalledWith({
-        where: { 
+        where: {
           userId: 'user1',
-          dueDate: { 
+          dueDate: {
             gte: expect.any(Date),
-            lte: expect.any(Date)
-          }
+            lte: expect.any(Date),
+          },
         },
         orderBy: [
           { isPinned: 'desc' },
@@ -665,8 +767,30 @@ describe('TodosService', () => {
 
     it('should sort by title when specified', async () => {
       const mockTodos = [
-        { id: '1', title: 'A Todo', description: 'Description 1', priority: 1, dueDate: new Date(), completed: false, isPinned: false, userId: 'user1', createdAt: new Date(), updatedAt: new Date() },
-        { id: '2', title: 'B Todo', description: 'Description 2', priority: 2, dueDate: new Date(), completed: false, isPinned: false, userId: 'user1', createdAt: new Date(), updatedAt: new Date() },
+        {
+          id: '1',
+          title: 'A Todo',
+          description: 'Description 1',
+          priority: 1,
+          dueDate: new Date(),
+          completed: false,
+          isPinned: false,
+          userId: 'user1',
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        },
+        {
+          id: '2',
+          title: 'B Todo',
+          description: 'Description 2',
+          priority: 2,
+          dueDate: new Date(),
+          completed: false,
+          isPinned: false,
+          userId: 'user1',
+          createdAt: new Date(),
+          updatedAt: new Date(),
+        },
       ];
 
       mockPrismaService.todo.findMany.mockResolvedValue(mockTodos);

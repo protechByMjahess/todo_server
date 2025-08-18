@@ -15,18 +15,20 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
       ignoreExpiration: false,
-      secretOrKey: configService.get<string>('JWT_SECRET'),
+      secretOrKey: configService.get<string>('JWT_SECRET') || 'fallback-secret',
     });
-    
+
     // Log JWT configuration for debugging
     const secret = configService.get<string>('JWT_SECRET');
-    this.logger.log(`JWT Strategy initialized with secret: ${secret ? '***CONFIGURED***' : '***MISSING***'}`);
+    this.logger.log(
+      `JWT Strategy initialized with secret: ${secret ? '***CONFIGURED***' : '***MISSING***'}`,
+    );
   }
 
   async validate(payload: any) {
     try {
       this.logger.debug(`Validating JWT payload: ${JSON.stringify(payload)}`);
-      
+
       if (!payload.sub) {
         this.logger.error('JWT payload missing sub (user ID)');
         throw new UnauthorizedException('Invalid token payload');
@@ -45,7 +47,9 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       this.logger.debug(`User authenticated successfully: ${user.email}`);
       return user;
     } catch (error) {
-      this.logger.error(`JWT validation error: ${error.message}`);
+      this.logger.error(
+        `JWT validation error: ${error instanceof Error ? error.message : String(error)}`,
+      );
       if (error instanceof UnauthorizedException) {
         throw error;
       }

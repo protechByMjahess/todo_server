@@ -1,6 +1,5 @@
 import { validate } from 'class-validator';
 import { UpdateTodoDto } from './update-todo.dto';
-import { CreateTodoDto } from './create-todo.dto';
 
 describe('UpdateTodoDto', () => {
   it('should be defined', () => {

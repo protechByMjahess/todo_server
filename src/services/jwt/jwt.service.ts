@@ -27,7 +27,7 @@ export class CustomJwtService {
   verifyAccessToken(token: string): any {
     try {
       return this.jwtService.verify(token);
-    } catch (error) {
+    } catch {
       return null;
     }
   }

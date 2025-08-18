@@ -24,7 +24,7 @@ export class PrismaService
     } catch (error) {
       this.logger.error(
         '❌ Failed to connect to PostgreSQL database:',
-        error.message,
+        error instanceof Error ? error.message : String(error),
       );
       throw error;
     }
@@ -35,7 +35,10 @@ export class PrismaService
       await this.$disconnect();
       this.logger.log('✅ PostgreSQL database disconnected successfully');
     } catch (error) {
-      this.logger.error('❌ Error disconnecting from database:', error.message);
+      this.logger.error(
+        '❌ Error disconnecting from database:',
+        error instanceof Error ? error.message : String(error),
+      );
     }
   }
 }

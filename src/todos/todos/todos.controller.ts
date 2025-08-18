@@ -58,7 +58,8 @@ export class TodosController {
 
   @Get()
   @ApiOperation({
-    summary: 'Get all todos for the logged-in user with optional filtering and pagination',
+    summary:
+      'Get all todos for the logged-in user with optional filtering and pagination',
   })
   @ApiQuery({
     name: 'page',
@@ -149,7 +150,10 @@ export class TodosController {
     description: 'Return paginated todos for the user.',
     type: PaginatedResponseDto,
   })
-  @ApiResponse({ status: 400, description: 'Bad request - invalid pagination parameters.' })
+  @ApiResponse({
+    status: 400,
+    description: 'Bad request - invalid pagination parameters.',
+  })
   @ApiResponse({ status: 401, description: 'Unauthorized.' })
   async findAll(@Query() filterDto: FilterTodoDto, @Request() req) {
     try {

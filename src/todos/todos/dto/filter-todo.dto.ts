@@ -1,5 +1,14 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsBoolean, IsEnum, IsOptional, IsInt, Min, Max, IsString, IsDateString } from 'class-validator';
+import {
+  IsBoolean,
+  IsEnum,
+  IsOptional,
+  IsInt,
+  Min,
+  Max,
+  IsString,
+  IsDateString,
+} from 'class-validator';
 import { Transform, Type } from 'class-transformer';
 
 export enum TodoSortField {
@@ -38,7 +47,7 @@ export class FilterTodoDto {
   @Transform(({ value }) => {
     if (value === 'true') return true;
     if (value === 'false') return false;
-    return value;
+    return value as boolean;
   })
   completed?: boolean;
 

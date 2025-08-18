@@ -10,8 +10,6 @@ import { RefreshTokenDto } from './dto/refresh-token.dto';
 describe('UserService', () => {
   let service: UserService;
   let prismaService: PrismaService;
-  let customJwtService: CustomJwtService;
-  let codeGeneratorService: CodeGeneratorService;
 
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
@@ -60,9 +58,6 @@ describe('UserService', () => {
 
     service = module.get<UserService>(UserService);
     prismaService = module.get<PrismaService>(PrismaService);
-    customJwtService = module.get<CustomJwtService>(CustomJwtService);
-    codeGeneratorService =
-      module.get<CodeGeneratorService>(CodeGeneratorService);
   });
 
   it('should be defined', () => {

@@ -41,7 +41,7 @@ export class EmailService {
     } catch (error) {
       this.logger.error(
         `Failed to send verification email to ${email}:`,
-        error.message,
+        error instanceof Error ? error.message : String(error),
       );
       throw new Error('Failed to send verification email');
     }
@@ -70,7 +70,7 @@ export class EmailService {
     } catch (error) {
       this.logger.error(
         `Failed to send password reset email to ${email}:`,
-        error.message,
+        error instanceof Error ? error.message : String(error),
       );
       throw new Error('Failed to send password reset email');
     }
@@ -96,7 +96,7 @@ export class EmailService {
     } catch (error) {
       this.logger.error(
         `Failed to send welcome email to ${email}:`,
-        error.message,
+        error instanceof Error ? error.message : String(error),
       );
       // Don't throw error for welcome email as it's not critical
     }
@@ -125,7 +125,7 @@ export class EmailService {
     } catch (error) {
       this.logger.error(
         `Failed to send verification success email to ${email}:`,
-        error.message,
+        error instanceof Error ? error.message : String(error),
       );
       // Don't throw error for success email as it's not critical
     }

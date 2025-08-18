@@ -8,9 +8,12 @@ import {
 import { CreateTodoDto } from './dto/create-todo.dto';
 import { UpdateTodoDto } from './dto/update-todo.dto';
 import { PrismaService } from '../../prisma.service';
-import { FilterTodoDto } from './dto/filter-todo.dto';
+import { FilterTodoDto, TodoSortField } from './dto/filter-todo.dto';
 import { Todo } from './entities/todo.entity';
-import { PaginatedResponseDto, PaginationMetaDto } from './dto/pagination-response.dto';
+import {
+  PaginatedResponseDto,
+  PaginationMetaDto,
+} from './dto/pagination-response.dto';
 
 @Injectable()
 export class TodosService {
@@ -30,7 +33,9 @@ export class TodosService {
         });
 
         if (pinnedCount >= 3) {
-          throw new BadRequestException('You can only pin a maximum of 3 todos');
+          throw new BadRequestException(
+            'You can only pin a maximum of 3 todos',
+          );
         }
       }
 
@@ -51,21 +56,24 @@ export class TodosService {
     }
   }
 
-  async findAll(filterDto: FilterTodoDto, userId: string): Promise<PaginatedResponseDto<Todo>> {
+  async findAll(
+    filterDto: FilterTodoDto,
+    userId: string,
+  ): Promise<PaginatedResponseDto<Todo>> {
     try {
-      const { 
-        title, 
-        description, 
-        completed, 
-        priority, 
-        minPriority, 
-        maxPriority, 
-        dueDate, 
-        dueDateFrom, 
-        dueDateTo, 
-        sortBy, 
-        page = 1, 
-        limit = 10 
+      const {
+        title,
+        description,
+        completed,
+        priority,
+        minPriority,
+        maxPriority,
+        dueDate,
+        dueDateFrom,
+        dueDateTo,
+        sortBy,
+        page = 1,
+        limit = 10,
       } = filterDto;
 
       // Validate pagination parameters
@@ -74,8 +82,14 @@ export class TodosService {
       }
 
       // Validate priority range if both min and max are provided
-      if (minPriority !== undefined && maxPriority !== undefined && minPriority > maxPriority) {
-        throw new BadRequestException('Min priority cannot be greater than max priority');
+      if (
+        minPriority !== undefined &&
+        maxPriority !== undefined &&
+        minPriority > maxPriority
+      ) {
+        throw new BadRequestException(
+          'Min priority cannot be greater than max priority',
+        );
       }
 
       // Calculate skip value for pagination
@@ -126,9 +140,21 @@ export class TodosService {
       if (dueDate) {
         // Exact date match (same day)
         const date = new Date(dueDate);
-        const startOfDay = new Date(date.getFullYear(), date.getMonth(), date.getDate());
-        const endOfDay = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 23, 59, 59, 999);
-        
+        const startOfDay = new Date(
+          date.getFullYear(),
+          date.getMonth(),
+          date.getDate(),
+        );
+        const endOfDay = new Date(
+          date.getFullYear(),
+          date.getMonth(),
+          date.getDate(),
+          23,
+          59,
+          59,
+          999,
+        );
+
         whereClause.dueDate = {
           gte: startOfDay,
           lte: endOfDay,
@@ -146,34 +172,34 @@ export class TodosService {
       }
 
       // Build orderBy clause based on sortBy
-      let orderBy: any[] = [];
-      
+      const orderBy: any[] = [];
+
       // Always put pinned todos first
       orderBy.push({ isPinned: 'desc' });
-      
+
       switch (sortBy) {
-        case 'priority':
+        case TodoSortField.PRIORITY:
           orderBy.push(
             { priority: 'desc' },
             { dueDate: 'asc' },
             { createdAt: 'asc' },
           );
           break;
-        case 'dueDate':
+        case TodoSortField.DUE_DATE:
           orderBy.push(
             { dueDate: 'asc' },
             { priority: 'desc' },
             { createdAt: 'asc' },
           );
           break;
-        case 'createdAt':
+        case TodoSortField.CREATED_AT:
           orderBy.push(
             { createdAt: 'desc' },
             { priority: 'desc' },
             { dueDate: 'asc' },
           );
           break;
-        case 'title':
+        case TodoSortField.TITLE:
           orderBy.push(
             { title: 'asc' },
             { priority: 'desc' },
@@ -221,12 +247,12 @@ export class TodosService {
       };
     } catch (error) {
       this.logger.error(`Failed to fetch todos: ${error.message}`, error.stack);
-      
+
       // Re-throw BadRequestException as is
       if (error instanceof BadRequestException) {
         throw error;
       }
-      
+
       // Handle other errors gracefully
       throw new BadRequestException('Failed to fetch todos. Please try again.');
     }
