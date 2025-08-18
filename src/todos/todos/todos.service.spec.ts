@@ -25,6 +25,14 @@ describe('TodosService', () => {
     $queryRaw: jest.fn(),
   };
 
+  const mockLogger = {
+    error: jest.fn(),
+    warn: jest.fn(),
+    log: jest.fn(),
+    debug: jest.fn(),
+    verbose: jest.fn(),
+  };
+
   beforeEach(async () => {
     const module: TestingModule = await Test.createTestingModule({
       providers: [
@@ -34,7 +42,9 @@ describe('TodosService', () => {
           useValue: mockPrismaService,
         },
       ],
-    }).compile();
+    })
+      .setLogger(mockLogger)
+      .compile();
 
     service = module.get<TodosService>(TodosService);
     prismaService = module.get<PrismaService>(PrismaService);

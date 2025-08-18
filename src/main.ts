@@ -24,12 +24,15 @@ async function bootstrap() {
     }),
   );
 
-  // Apply global exception filter
-  app.useGlobalFilters(new GlobalExceptionFilter());
+  // Only apply global exception filter and logging middleware when not in test environment
+  if (process.env.NODE_ENV !== 'test') {
+    // Apply global exception filter
+    app.useGlobalFilters(new GlobalExceptionFilter());
 
-  // Apply logging middleware globally (AFTER body parsing)
-  const loggerService = new LoggerService();
-  app.use(loggerService.use.bind(loggerService));
+    // Apply logging middleware globally (AFTER body parsing)
+    const loggerService = new LoggerService();
+    app.use(loggerService.use.bind(loggerService));
+  }
 
   await app.listen(process.env.PORT ?? 3000);
   console.log(
