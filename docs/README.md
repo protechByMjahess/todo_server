@@ -1,478 +1,284 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Todo Server
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+A robust, production-ready REST API server built with NestJS for managing todo items with advanced features including user authentication, email verification, and comprehensive logging.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+## 🚀 Features
 
-## Description
+- **User Management**: Complete user registration, authentication, and profile management
+- **Todo Management**: CRUD operations for todo items with advanced filtering and pagination
+- **Authentication & Authorization**: JWT-based authentication with refresh token support
+- **Email Verification**: Secure email verification system for new user accounts
+- **Password Reset**: Secure password reset functionality via email
+- **Advanced Filtering**: Comprehensive todo filtering by priority, status, dates, and more
+- **Comprehensive Logging**: Structured logging with different levels and formats
+- **Error Handling**: Global exception handling with detailed error responses
+- **Database**: PostgreSQL with Prisma ORM for type-safe database operations
+- **Testing**: Comprehensive test suite with Jest
+- **API Documentation**: Swagger/OpenAPI documentation
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+## 🏗️ Architecture
 
-## Project setup
+This project follows a modular architecture using NestJS:
 
-```bash
-$ npm install
+```
+src/
+├── app/                 # Main application module
+├── user/               # User management module
+├── todos/              # Todo management module
+├── services/           # Shared services
+│   ├── jwt/           # JWT authentication
+│   ├── email/         # Email services
+│   ├── logger/        # Logging services
+│   └── code-generator/ # Code generation utilities
+└── middleware/         # Global middleware
 ```
 
-## Compile and run the project
+## 🛠️ Tech Stack
 
-```bash
-# development
-$ npm run start
-
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
-```
-
-## Run tests
-
-```bash
-# unit tests
-$ npm run test
-
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
-```
-
-## Deployment
-
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
-
-```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
-```
-
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
-
-## Resources
-
-Check out a few resources that may come in handy when working with NestJS:
-
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
-
-# Todo Server - User Authentication API
-
-A NestJS-based REST API server with PostgreSQL database using Prisma ORM for user authentication and management.
-
-## Features
-
-- **User Authentication**: Signup, login, and token refresh
-- **Password Security**: Bcrypt password hashing
-- **JWT Tokens**: Access tokens (15min) and refresh tokens
-- **Password Reset**: Email-based password reset with nodemailer
-- **Input Validation**: Class-validator with automatic validation
-- **Error Handling**: Comprehensive error handling with proper HTTP status codes
+- **Framework**: NestJS 11.x
+- **Language**: TypeScript 5.x
 - **Database**: PostgreSQL with Prisma ORM
-- **TypeScript**: Full TypeScript support
+- **Authentication**: JWT with Passport.js
+- **Email**: Nodemailer
+- **Validation**: Class-validator & class-transformer
+- **Testing**: Jest
+- **Code Quality**: ESLint, Prettier
 
-## Prerequisites
+## 📋 Prerequisites
 
-- Node.js (v18 or higher)
-- PostgreSQL database
+- Node.js 18+ 
+- PostgreSQL 12+
 - npm or yarn
-- Gmail account for sending emails
 
-## Installation
+## 🚀 Quick Start
 
-1. Clone the repository:
+### 1. Clone the Repository
+
 ```bash
 git clone <repository-url>
 cd todo-server
 ```
 
-2. Install dependencies:
+### 2. Install Dependencies
+
 ```bash
 npm install
 ```
 
-3. Set up environment variables:
+### 3. Environment Setup
+
 Create a `.env` file in the root directory:
+
 ```env
+# Database
 DATABASE_URL="postgresql://username:password@localhost:5432/todo_db"
-JWT_SECRET="your-super-secret-jwt-key-change-this-in-production"
+
+# JWT
+JWT_SECRET="your-super-secret-jwt-key"
+JWT_REFRESH_SECRET="your-super-secret-refresh-key"
+JWT_EXPIRES_IN="15m"
+JWT_REFRESH_EXPIRES_IN="7d"
+
+# Email (Gmail example)
+EMAIL_HOST="smtp.gmail.com"
+EMAIL_PORT=587
+EMAIL_USER="your-email@gmail.com"
+EMAIL_PASS="your-app-password"
+EMAIL_FROM="your-email@gmail.com"
+
+# Server
 PORT=3000
+NODE_ENV=development
 ```
 
-4. Set up the database:
+### 4. Database Setup
+
 ```bash
 # Generate Prisma client
 npx prisma generate
 
 # Run database migrations
-npx prisma migrate dev --name init
+npx prisma migrate dev
 
-# Seed the database (optional)
+# Seed database (optional)
 npx prisma db seed
 ```
 
-5. Start the development server:
+### 5. Start the Application
+
 ```bash
+# Development mode
 npm run start:dev
+
+# Production mode
+npm run build
+npm run start:prod
 ```
 
-The server will be running at `http://localhost:3000`
+The server will be available at `http://localhost:3000`
 
-## API Endpoints
+## 📚 API Documentation
 
-### User Authentication
+Once the server is running, you can access the interactive API documentation at:
 
-#### Signup
-```http
-POST /user/signup
-Content-Type: application/json
+- **Swagger UI**: `http://localhost:3000/api`
+- **OpenAPI JSON**: `http://localhost:3000/api-json`
 
-{
-  "name": "John Doe",
-  "email": "john@example.com",
-  "password": "password123"
-}
+## 🧪 Testing
+
+```bash
+# Unit tests
+npm run test
+
+# E2E tests
+npm run test:e2e
+
+# Test coverage
+npm run test:cov
+
+# Test in watch mode
+npm run test:watch
 ```
 
-**Response:**
-```json
-{
-  "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
-  "refreshToken": "a1b2c3d4e5f6...",
-  "user": {
-    "id": "clx1234567890abcdef",
-    "name": "John Doe",
-    "email": "john@example.com"
-  }
-}
+## 📁 Project Structure
+
+```
+todo-server/
+├── docs/               # Documentation files
+├── prisma/            # Database schema and migrations
+├── scripts/           # Utility scripts
+├── src/               # Source code
+│   ├── app/          # Main application
+│   ├── user/         # User management
+│   ├── todos/        # Todo management
+│   └── services/     # Shared services
+├── test/              # Test files
+└── package.json       # Dependencies and scripts
 ```
 
-#### Login
-```http
-POST /user/login
-Content-Type: application/json
+## 🔧 Available Scripts
 
-{
-  "email": "john@example.com",
-  "password": "password123"
-}
-```
-
-**Response:**
-```json
-{
-  "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
-  "refreshToken": "a1b2c3d4e5f6...",
-  "user": {
-    "id": "clx1234567890abcdef",
-    "name": "John Doe",
-    "email": "john@example.com"
-  }
-}
-```
-
-#### Refresh Token
-```http
-POST /user/refresh-token
-Content-Type: application/json
-
-{
-  "refreshToken": "a1b2c3d4e5f6..."
-}
-```
-
-**Response:**
-```json
-{
-  "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
-  "refreshToken": "new-refresh-token...",
-  "user": {
-    "id": "clx1234567890abcdef",
-    "name": "John Doe",
-    "email": "john@example.com"
-  }
-}
-```
-
-#### Forgot Password
-```http
-POST /user/forgot-password
-Content-Type: application/json
-
-{
-  "email": "john@example.com"
-}
-```
-
-**Response:**
-```json
-{
-  "message": "If an account with that email exists, a password reset link has been sent."
-}
-```
-
-#### Reset Password
-```http
-POST /user/reset-password
-Content-Type: application/json
-
-{
-  "token": "reset-token-from-email",
-  "newPassword": "newpassword123"
-}
-```
-
-**Response:**
-```json
-{
-  "message": "Password has been reset successfully"
-}
-```
-
-## Data Models
-
-### Signup DTO
-```typescript
-export class SignupDto {
-  @IsNotEmpty()
-  @IsString()
-  name: string;
-
-  @IsNotEmpty()
-  @IsEmail()
-  email: string;
-
-  @IsNotEmpty()
-  @IsString()
-  @MinLength(6)
-  password: string;
-}
-```
-
-### Login DTO
-```typescript
-export class LoginDto {
-  @IsNotEmpty()
-  @IsEmail()
-  email: string;
-
-  @IsNotEmpty()
-  @IsString()
-  password: string;
-}
-```
-
-### Forgot Password DTO
-```typescript
-export class ForgotPasswordDto {
-  @IsNotEmpty()
-  @IsEmail()
-  email: string;
-}
-```
-
-### Reset Password DTO
-```typescript
-export class ResetPasswordDto {
-  @IsNotEmpty()
-  @IsString()
-  token: string;
-
-  @IsNotEmpty()
-  @IsString()
-  @MinLength(6)
-  newPassword: string;
-}
-```
-
-### Refresh Token DTO
-```typescript
-export class RefreshTokenDto {
-  @IsNotEmpty()
-  @IsString()
-  refreshToken: string;
-}
-```
-
-### Auth Response DTO
-```typescript
-export class AuthResponseDto {
-  accessToken: string;
-  refreshToken: string;
-  user: {
-    id: string;
-    name: string;
-    email: string;
-  };
-}
-```
-
-## Database Schema
-
-### User Model
-```prisma
-model User {
-  id               String    @id @default(cuid())
-  name             String
-  email            String    @unique
-  password         String
-  refreshToken     String?
-  resetToken       String?
-  resetTokenExpiry DateTime?
-  createdAt        DateTime  @default(now())
-  updatedAt        DateTime  @updatedAt
-
-  @@map("users")
-}
-```
-
-## Error Handling
-
-The API returns appropriate HTTP status codes and error messages:
-
-- `400 Bad Request`: Invalid input data
-- `401 Unauthorized`: Invalid credentials or expired tokens
-- `409 Conflict`: Email already exists during signup
-- `500 Internal Server Error`: Server-side errors
-
-## Validation Rules
-
-- **Name**: Required, must be a string
-- **Email**: Required, must be a valid email format, must be unique
-- **Password**: Required, must be at least 6 characters long
-- **Token**: Required for password reset and token refresh
-
-## Security Features
-
-- **Password Hashing**: All passwords are hashed using bcryptjs with salt rounds of 10
-- **JWT Tokens**: Secure token-based authentication
-- **Token Expiry**: Access tokens expire in 15 minutes, refresh tokens are single-use
-- **Password Reset**: Secure token-based password reset with 1-hour expiry
-- **Input Validation**: Automatic validation of all incoming requests
-- **CORS**: Cross-Origin Resource Sharing enabled
-- **Type Safety**: Full TypeScript support with strict typing
-
-## Email Configuration
-
-The application uses nodemailer with Gmail for sending emails:
-
-- **Welcome Emails**: Sent automatically after successful signup
-- **Password Reset Emails**: Sent when users request password reset
-- **HTML Templates**: Professional-looking email templates
-- **Secure Authentication**: Uses app-specific passwords for Gmail
-
-## Development
-
-### Available Scripts
-
-- `npm run start:dev` - Start development server with hot reload
 - `npm run build` - Build the application
-- `npm run start` - Start production server
+- `npm run start` - Start the application
+- `npm run start:dev` - Start in development mode with hot reload
+- `npm run start:debug` - Start in debug mode
+- `npm run start:prod` - Start in production mode
 - `npm run test` - Run unit tests
 - `npm run test:e2e` - Run end-to-end tests
+- `npm run test:cov` - Run tests with coverage
 - `npm run lint` - Run ESLint
+- `npm run format` - Format code with Prettier
 
-### Database Commands
+## 🌐 API Endpoints
 
-- `npx prisma generate` - Generate Prisma client
-- `npx prisma migrate dev` - Create and apply migrations
-- `npx prisma studio` - Open Prisma Studio for database management
-- `npx prisma db push` - Push schema changes to database
+### Authentication
+- `POST /auth/signup` - User registration
+- `POST /auth/login` - User login
+- `POST /auth/refresh` - Refresh access token
+- `POST /auth/logout` - User logout
 
-## Testing the API
+### User Management
+- `GET /user/profile` - Get user profile
+- `PUT /user/profile` - Update user profile
+- `POST /user/forgot-password` - Request password reset
+- `POST /user/reset-password` - Reset password
+- `POST /user/verify-email` - Verify email address
 
-You can test the API using tools like:
+### Todo Management
+- `GET /todos` - Get todos with filtering and pagination
+- `POST /todos` - Create new todo
+- `GET /todos/:id` - Get specific todo
+- `PUT /todos/:id` - Update todo
+- `DELETE /todos/:id` - Delete todo
+- `PATCH /todos/:id/toggle` - Toggle todo completion
+- `PATCH /todos/:id/pin` - Pin/unpin todo
 
-- **Postman**: Import the endpoints and test with sample data
-- **cURL**: Use command line to test endpoints
-- **Thunder Client**: VS Code extension for API testing
+## 🔐 Authentication
 
-### Example cURL Commands
+The API uses JWT (JSON Web Tokens) for authentication:
+
+1. **Login/Signup**: Receive access and refresh tokens
+2. **Protected Routes**: Include `Authorization: Bearer <token>` header
+3. **Token Refresh**: Use refresh token to get new access token
+4. **Automatic Logout**: Refresh tokens are invalidated on logout
+
+## 📧 Email Features
+
+- **Email Verification**: Required for new accounts
+- **Password Reset**: Secure password reset via email
+- **Configurable**: Support for multiple email providers
+
+## 📊 Logging
+
+Comprehensive logging system with:
+- Request/response logging
+- Error tracking
+- Performance monitoring
+- Structured log format
+- Configurable log levels
+
+## 🚨 Error Handling
+
+Global exception handling with:
+- Structured error responses
+- HTTP status codes
+- Detailed error messages
+- Request ID tracking
+
+## 🔒 Security Features
+
+- Password hashing with bcrypt
+- JWT token validation
+- CORS configuration
+- Input validation and sanitization
+- Rate limiting (configurable)
+
+## 📈 Performance
+
+- Database connection pooling
+- Efficient query optimization
+- Response caching (configurable)
+- Async/await patterns
+
+## 🚀 Deployment
+
+### Docker (Recommended)
 
 ```bash
-# Signup
-curl -X POST http://localhost:3000/user/signup \
-  -H "Content-Type: application/json" \
-  -d '{"name":"John Doe","email":"john@example.com","password":"password123"}'
+# Build image
+docker build -t todo-server .
 
-# Login
-curl -X POST http://localhost:3000/user/login \
-  -H "Content-Type: application/json" \
-  -d '{"email":"john@example.com","password":"password123"}'
-
-# Refresh Token
-curl -X POST http://localhost:3000/user/refresh-token \
-  -H "Content-Type: application/json" \
-  -d '{"refreshToken":"your-refresh-token"}'
-
-# Forgot Password
-curl -X POST http://localhost:3000/user/forgot-password \
-  -H "Content-Type: application/json" \
-  -d '{"email":"john@example.com"}'
-
-# Reset Password
-curl -X POST http://localhost:3000/user/reset-password \
-  -H "Content-Type: application/json" \
-  -d '{"token":"reset-token","newPassword":"newpassword123"}'
+# Run container
+docker run -p 3000:3000 --env-file .env todo-server
 ```
 
-## Environment Variables
+### Manual Deployment
 
-| Variable | Description | Default |
-|----------|-------------|---------|
-| `DATABASE_URL` | PostgreSQL connection string | Required |
-| `JWT_SECRET` | Secret key for JWT signing | `your-secret-key` |
-| `PORT` | Server port | `3000` |
+1. Build the application: `npm run build`
+2. Set production environment variables
+3. Start with PM2 or similar process manager
+4. Configure reverse proxy (nginx/Apache)
 
-## Contributing
+## 🤝 Contributing
 
 1. Fork the repository
 2. Create a feature branch
 3. Make your changes
-4. Add tests if applicable
-5. Submit a pull request
+4. Add tests for new functionality
+5. Ensure all tests pass
+6. Submit a pull request
 
-## License
+## 📝 License
 
-This project is licensed under the UNLICENSED license.
+This project is licensed under the MIT License.
+
+## 🆘 Support
+
+For support and questions:
+- Create an issue in the repository
+- Check the documentation in the `docs/` folder
+- Review the API documentation at `/api`
+
+## 🔄 Changelog
+
+See [CHANGELOG.md](CHANGELOG.md) for detailed version history and updates.
